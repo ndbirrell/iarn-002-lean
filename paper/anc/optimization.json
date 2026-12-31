@@ -1,0 +1,47 @@
+{
+  "mean": {
+    "samples": 420,
+    "gradient_max": 4.676814491233472e-15,
+    "ED_max": 2.220446049250313e-16,
+    "boxes": 1001683,
+    "max_levels": 19,
+    "max_extra": 9.998943673039662e-09,
+    "ideal": 0.002748998702929331,
+    "experiment": 0.0004905392119075835,
+    "equal_allocation": 0.040848193419296866,
+    "end_rank_three": 0.00026471851435780987
+  },
+  "cap": {
+    "samples": 420,
+    "gradient_max": 1.830480211850727e-14,
+    "ED_max": 2.220446049250313e-16,
+    "boxes": 218123,
+    "max_levels": 13,
+    "max_extra": 9.998040173542222e-09,
+    "ideal": 0.0027809635552792484,
+    "experiment": 0.0005249754700671812
+  },
+  "asymmetric.csv": {
+    "starts": 2944,
+    "near_best": 2673,
+    "max_abs_difference": 3.3306690738754696e-16,
+    "spread_max": 8.954105246407954e-11
+  },
+  "dim6.csv": {
+    "starts": 2944,
+    "near_best": 2689,
+    "max_abs_difference": 2.220446049250313e-16,
+    "spread_max": 1.48220564651527e-10
+  },
+  "general.csv": {
+    "starts": 2944,
+    "near_best": 2916,
+    "max_abs_difference": 3.3306690738754696e-16,
+    "spread_max": 1.028617066889247e-10
+  },
+  "largest_sampled_mixture_gain": 3.3306690738754696e-16,
+  "graph_minus_cap": [
+    5.5136656308407694e-05,
+    0.00020977922973275387
+  ]
+}

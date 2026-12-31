@@ -1,0 +1,63 @@
+{
+  "four_column": {
+    "slack_grid": 3125,
+    "spectral_grid": 150,
+    "small_q_remainder_over_m_squared": "63/16"
+  },
+  "stability": {
+    "centering_grid": 243,
+    "square_deficit_D4": "1/24",
+    "sharp_prefactor": 8,
+    "rounded_bounds": [
+      11,
+      63,
+      45,
+      128
+    ]
+  },
+  "characteristic": {
+    "determinant_grid": 625,
+    "permutations": 24
+  },
+  "cyclic": {
+    "direction_grid": 81,
+    "monomials": [
+      "x^2",
+      "xY",
+      "Y^2"
+    ],
+    "at_fixed_q": {
+      "a0_quadratic": [
+        "-7/2",
+        "-12",
+        "-21/2"
+      ],
+      "P_plus_squared_quadratic": [
+        "-38/3",
+        "-40",
+        "-36"
+      ]
+    },
+    "mean": {
+      "quadratic_times_16_over_sqrt2": [
+        "38/3",
+        "40",
+        "36"
+      ],
+      "b_over_sqrt2": "19/24",
+      "l": "30/19",
+      "alpha_over_sqrt2": "21/76"
+    },
+    "cap": {
+      "quadratic_times_16_over_sqrt2": [
+        "18",
+        "56",
+        "48"
+      ],
+      "b_over_sqrt2": "9/8",
+      "l": "14/9",
+      "alpha_over_sqrt2": "5/18"
+    }
+  },
+  "status": "passed"
+}

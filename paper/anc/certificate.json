@@ -1,0 +1,33 @@
+{
+  "scope": "Cyclic components only, including mixtures subject to each budget rule",
+  "gamma": "1/5",
+  "fixed_point_places": 34,
+  "R0_lower": "0.7886751345948128822545743902509787",
+  "strict_target": "0.7886751",
+  "mean": {
+    "budget": "0.0027489",
+    "price": "1.413396",
+    "boxes_evaluated": 1265,
+    "terminal_upper_bounds": 1107,
+    "boxes_outside_domain": 0,
+    "max_depth_root_zero": 12,
+    "outer_B_upper": "0.7788345888389080900628445861245306",
+    "large_q_upper": "0.7752311088524938695543528080776948",
+    "covered_boxes_upper": "0.7886750906484223890762466012779022",
+    "score_upper": "0.7886750906484223890762466012779022",
+    "margin_lower": "0.0000000439463904931783277889730765"
+  },
+  "cap": {
+    "budget": "0.0027809",
+    "price": null,
+    "boxes_evaluated": 593,
+    "terminal_upper_bounds": 445,
+    "boxes_outside_domain": 0,
+    "max_depth_root_zero": 11,
+    "outer_B_upper": "0.7781604113016869506398915698119264",
+    "large_q_upper": null,
+    "covered_boxes_upper": "0.7886750998935395669716194797869477",
+    "score_upper": "0.7886750998935395669716194797869477",
+    "margin_lower": "0.000000034701273315282954910464031"
+  }
+}

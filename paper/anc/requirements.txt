@@ -1,0 +1,4 @@
+numpy==2.3.5
+reportlab==4.4.10
+# optional for read_curve.py
+pdfplumber==0.11.9
