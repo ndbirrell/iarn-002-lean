@@ -1,0 +1,280 @@
+\section{Local optimum below the threshold}\label{sec:local}
+
+We seek a line in the leakage variable that bounds the score of every pure tuple and touches the score of a single cyclic tuple at the prescribed budget. Such a line also bounds the score of a mixture, even when its components have different costs and omit different labels. We first prove local curvature in all directions, then construct the point of contact and prove the supporting inequality globally.
+
+\subsection{A supporting functional}
+
+In each component permute the labels so that the selected triple is $1,2,3$, padding with zero effects if needed. Permutations preserve the optimized binary success
+\[
+ \rb(H)=\tfrac12+\tfrac16\sum_j\beta_j(H/4)
+\]
+because they permute the three partitions up to signs. Let $\ell(H)$ be the minimum sum of exclusion errors for this \emph{fixed} triple. It is convex on the compact set $\mathcal H$ of positive semidefinite $4\times4$ matrices with unit diagonal. Indeed, realize $\theta H_1+(1-\theta)H_2$ by direct sums of corresponding columns scaled by $\sqrt{\theta}$ and $\sqrt{1-\theta}$. Block-diagonal effects attain the averaged loss. Compressing them to the column span preserves that loss, and the optimum depends only on the Gram matrix. We use convexity only after fixing the omitted label.
+
+For $-1/3<\tau<1$ put
+\begin{align}
+ w_1=w_2=w_3&=(1-\tau)/4,\qquad w_4=(1+3\tau)/4,\nonumber\\
+ q_\tau(H)&=\min_P\sum_i w_i\tr[(I-P)\rho_i] .
+ \label{eq:weighted}
+\end{align}
+The weights are positive and sum to one. The cost is the sum of the two smallest eigenvalues of $\diag(\sqrt w)H\diag(\sqrt w)$, with $q_0=q$. Under the mean constraint we take $\tau=0$. Under separate caps we have $\E q_\tau\le e$ for every fixed $\tau$. To see this, condition on the seed and the presampled output assignment before refining the states. The weighted cost in the supplied plane is at most $e$ for this choice of omitted label. Refinement preserves that cost in expectation, and minimization over planes can only lower it.
+
+Define
+\begin{equation}
+ F_{s,\tau}(H)=s q_\tau(H)-\rb(H),\qquad
+ s_*=\R'(\st)=\sqrt{2/3}.
+\end{equation}
+Write $F_*=F_{s_*,0}$ and $m_*=s_*\st-\R(\st)$. By the binary inequality and strict concavity of $\R$,
+\[
+ F_*(H)\ge s_*q-\R(q)\ge m_* .
+\]
+Equality requires $q=\st$ and $\rb(H)=\R(\st)$, which the tetrahedral code attains. Every minimizing $H$ therefore has off-diagonal moduli $1/2$ and satisfies $(H-I)^2=3I/4$ by its spectrum.
+
+Fix the column phases by making $H_{i4}$ real and positive for $i=1,2,3$. The only minimizers in these coordinates are
+\begin{equation}
+ H_*=I+\tfrac12
+ \begin{pmatrix}
+ 0&\ii&-\ii&1\\
+ -\ii&0&\ii&1\\
+ \ii&-\ii&0&1\\
+ 1&1&1&0
+ \end{pmatrix}
+ \label{eq:contact}
+\end{equation}
+and its complex conjugate. Indeed, for $(A_1,A_2,A_3)=(H_{12},H_{23},H_{31})$ the last column of $(H-I)^2$ gives $A_i+\overline{A_{i-1}}=0$ with indices taken cyclically. The real parts vanish and the imaginary parts coincide. Rephasing and complex conjugation preserve the costs and both measurement optima.
+
+\subsection{Curvature in all nine directions}\label{sec:curv}
+
+The phase convention leaves nine real coordinates, namely the three entries $H_{i4}$ and the real and imaginary parts of $A_1,A_2,A_3$. The positive definite matrix $H_*$ is an interior point in these coordinates.
+
+\begin{lemma}[Curvature near contact]\label{lem:curvature}
+There are an open ball $\mathcal U$ about $H_*$ in the nine coordinates, a neighborhood of $(s_*,0)$ and a constant $\mu>0$ such that
+\[
+ \nabla_H^2 F_{s,\tau}(H)\ \ge\ \mu I
+\]
+throughout their product. The ball can be chosen invariant under cycling the first three labels.
+\end{lemma}
+
+\begin{proof}
+Near contact the two lower eigenvalues in Eq.~\eqref{eq:weighted} stay separated from the two upper ones. The matrix square root in Eq.~\eqref{eq:beta} is analytic there, and each signed sandwich remains invertible. Sums over the separated spectral groups are real analytic, as follows by integrating the resolvent on fixed contours. Thus $F_{s,\tau}$ is jointly real analytic near $(H_*,s_*,0)$.
+
+Fix $\st<E_0<1/2$ and restrict the neighborhood so that $q\le E_0$. Write
+\begin{align*}
+ U&=F_*(H)-m_*\\
+  &=\R(\st)+s_*(q-\st)-\R(q)\\
+  &\quad+\R(q)-\rb(H).
+\end{align*}
+The first difference from the tangent line is at least $c(q-\st)^2$ for some $c>0$ since $\R''(\st)<0$. The remaining term is nonnegative. Apply Theorem~\ref{th:stab} at budget $q$ under the mean constraint to this one tuple with its best plane and optimal binary readouts. Since the binary success is $\rb(H)$, we have
+\[
+ N_q\le12K_{E_0}\C(q)[\R(q)-\rb(H)]\le12K_{E_0}U .
+\]
+Here $K_{E_0}$ is fixed throughout the neighborhood. As $h_q$ is affine and $h_{\st}=1/2$, this gives
+\begin{equation}
+ |q-\st|+a+b+\max_{i<l}\big||H_{il}|-1/2\big|
+ =O(\sqrt U).
+ \label{eq:closeness}
+\end{equation}
+
+To recover the phases, observe that the eigenvalues of $H-I$ are $d\pm2a$ and $-d\pm2b$, with $d=1-2q$. Equation~\eqref{eq:closeness} therefore implies
+\[
+ \norm{(H-I)^2-3I/4}=O(\sqrt U)
+\]
+in operator norm. The first three entries of its last column are $A_iH_{i+1,4}+\overline{A_{i-1}}H_{i-1,4}$, with cyclic indices on the triple. Each fourth-column entry here is $1/2+O(\sqrt U)$, so
+\[
+ A_i+\overline{A_{i-1}}=O(\sqrt U).
+\]
+The three pair sums determine the three real parts, which are consequently $O(\sqrt U)$. The imaginary parts are positive near $H_*$, so the modulus estimates give $\operatorname{Im}A_i=1/2+O(\sqrt U)$.
+
+Thus in the nine coordinates $U\ge c'\norm{H-H_*}^2$ for some $c'>0$. Taylor expansion along $H_*+tZ$ for each unit direction $Z$ gives $Z^\top\nabla_H^2 F_*(H_*)Z\ge2c'$. Continuity of the Hessian now gives the claimed uniform lower bound after shrinking the neighborhoods. Cycling the first three labels acts orthogonally and fixes the center of the ball.
+\end{proof}
+
+For fixed parameters write
+\begin{equation}
+ \Phi(H)=F_{s,\tau}(H)+\gamma\ell(H).
+ \label{eq:func}
+\end{equation}
+Lemma~\ref{lem:curvature} and convexity of $\ell$ imply strong convexity of $\Phi$ on $\mathcal U$ for every $\gamma>0$. All three cyclic permutations have the same value of $\Phi$. Their average belongs to $\mathcal U$ and has a strictly smaller value unless the original matrix was already cyclic. This comparison includes all perturbations that break the symmetry of the selected triple.
+
+\subsection{Cyclic coordinates and the two costs}
+
+In the cyclic subspace set
+\begin{align}
+ H_{12}=H_{23}=H_{31}&=x+\ii y,\nonumber\\
+ H_{14}=H_{24}=H_{34}&=r>0 .
+\end{align}
+The triple eigenvalues are $1-x\pm\sqrt3y$ and $1+2x$. The last mode couples to the fourth letter, giving eigenvalues $1+x\pm\rho$ in that block, where $\rho=\sqrt{x^2+3r^2}$. Near contact the lower eigenvalue of this block and $1-x-\sqrt3 y$ give the two lowest eigenvalues of $H$. Local coordinates $(q,x,Y)$ and their inverse are specified by
+\begin{align}
+ q&=(2-\sqrt3 y-\rho)/4,\qquad y=h_q+Y,\nonumber\\
+ r&=\sqrt{(h_q-Y)^2-x^2/3}.
+ \label{eq:coords}
+\end{align}
+At contact $x=Y=0$ and $y=r=1/2$. We use $\Othree$ for analytic terms of total degree at least three in the displacements from contact, including $\tau$ when present. Equation~\eqref{eq:cyclicloss} gives
+\begin{align}
+ \ell(H)&=[f(x,y)]_+^2/3,\nonumber\\
+ f(x,y)&=\sqrt{1-x+\sqrt3y}-\sqrt{1+2x}\nonumber\\
+ &\quad-\sqrt{1-x-\sqrt3y}.
+ \label{eq:f}
+\end{align}
+At $(0,1/2)$, $f=0$, $f_x=0$ and $f_y=3$.
+
+For separate caps we need the least achievable maximum leakage. With weights as in Eq.~\eqref{eq:weighted}, the coupled block of the weighted matrix multiplied by four is
+\[
+ \begin{pmatrix}
+ (1-\tau)(1+2x)&r\sqrt{3(1-\tau)(1+3\tau)}\\
+ r\sqrt{3(1-\tau)(1+3\tau)}&1+3\tau
+ \end{pmatrix}.
+\]
+Adding its lower eigenvalue to $(1-\tau)(1-x-\sqrt3 y)$ gives
+\begin{align}
+ 4q_\tau&=2-(1-\tau)\sqrt3 y-\rho_\tau,\nonumber\\
+ \rho_\tau^2&=[(1-\tau)x-2\tau]^2+3r^2(1-\tau)(1+3\tau).
+ \label{eq:wtblock}
+\end{align}
+In particular
+\[
+ \left.\partial_\tau q_\tau\right|_0
+ =\frac{\sqrt3Y}{2}+\frac{x(1+x)}{2\rho} .
+\]
+At $H_*$, $\rho_\tau^2=3(1+\tau)^2/4+\tau^2$, so $\partial_\tau^2q_\tau|_0=-1/(2\sqrt3)$ there. Hence
+\begin{align}
+ q_\tau&=q+\tau J-\frac{\tau^2}{4\sqrt3}+\Othree,\nonumber\\
+ J&=x/\sqrt3+\sqrt3Y/2 .
+ \label{eq:wtcost}
+\end{align}
+The nonzero second derivative gives an analytic solution of $\partial_\tau q_\tau=0$ by the implicit function theorem,
+\[
+ \widehat\tau(H)=2\sqrt3\,J+O((q-\st)^2+x^2+Y^2) .
+\]
+
+For these weights the best plane is unique by the spectral gap. Differentiating the weighted minimum gives $\partial_\tau q_\tau=t_4-\av t_i$ in this plane, since the first variation with respect to the plane vanishes. The unitary cycling the first three columns preserves the weighted average state and hence its top plane. Thus $t_1=t_2=t_3$. At $\widehat\tau$ the derivative vanishes, so all four leakages are equal. In any other plane the largest leakage is at least the weighted mean, which is at least $q_{\widehat\tau}(H)$. This proves optimality for the separate caps.
+
+Inserting $\widehat\tau$ into Eq.~\eqref{eq:wtcost} gives $2\sqrt3 J^2-\sqrt3 J^2$ for the net quadratic correction. The two actual costs on the cyclic family are therefore
+\begin{align}
+ u_{\meanv}(H)&=q,\nonumber\\
+ u_{\capv}(H)&=q_{\widehat\tau(H)}(H)=q+\sqrt3 J^2+\Othree .
+ \label{eq:truecost}
+\end{align}
+In either model $\partial_q u_\nu=1$ at contact, so we can use $u=u_\nu(H)$ in place of $q$ as an analytic coordinate, retaining $x,Y$.
+
+\subsection{Binary deficit and stationary solution}
+
+Write $D_{\nu}(u,x,Y)=\R(u)-\rb(H)$ in these coordinates. Appendix~\ref{app:cyclic} gives
+\begin{align}
+ D_{\nu}&=b_{\nu}(x+l_{\nu}Y)^2+\alpha_{\nu}Y^2+\Othree,\label{eq:Q}\\
+ (b_{\meanv},l_{\meanv})&=(19\sqrt2/24,30/19),\nonumber\\
+ (b_{\capv},l_{\capv})&=(9\sqrt2/8,14/9).\nonumber
+\end{align}
+The separate cap adds $s_*\sqrt3J^2=\sqrt2J^2$ to the quadratic cost. Put $\delta=\st-u$ and $\kappa=2/\sqrt3$. In both models the linear part of $f$ is $3(\kappa\delta+Y)$.
+
+First replace $[f]_+^2$ by $f^2$ and consider stationarity of $D_\nu+\gamma f^2/3$ at fixed $u$. The quadratic part is
+\begin{equation}
+ b_\nu(x+l_\nu Y)^2+\alpha_\nu Y^2+3\gamma(\kappa\delta+Y)^2.
+ \label{eq:qmin}
+\end{equation}
+Setting $x=-l_\nu Y$ and minimizing in $Y$ gives the minimum $c_\nu(\gamma)\delta^2$ of this quadratic form. The linear terms of the corresponding stationary branch are therefore
+\begin{align}
+ Y&=-\frac{3\gamma\kappa}{\alpha_\nu+3\gamma}\delta+O(\delta^2),
+ \quad x=-l_\nu Y+O(\delta^2).
+ \label{eq:branch}
+\end{align}
+We now justify existence of the branch, the sign of $f$ and the uniform error estimates.
+
+Set $\lambda=\gamma/(1+\gamma)$ and let $\nabla$ act on $(x,Y)$ at fixed $u$. Introducing a scalar $w$ gives the stationary equations
+\begin{equation}
+ \nabla D_\nu+\tfrac23\lambda w\nabla f=0,\qquad
+ f-(1-\lambda)w=0 .
+ \label{eq:stationary}
+\end{equation}
+For $\lambda<1$ these recover the equations for the smooth objective by eliminating $w$. The system itself extends to $\lambda=1$.
+
+\begin{lemma}[One interval for all penalties]\label{lem:branch}
+For both budgets Eq.~\eqref{eq:stationary} has a real analytic solution $(x,Y,w)$ on a neighborhood of $|\delta|\le\delta_1$, $0\le\lambda\le1$ for some $\delta_1>0$, vanishing at $\delta=0$. For $0<\delta\le\delta_1$ and $0<\lambda<1$ this solution has $f>0$. Along it the score deficit
+\[
+ G_\nu(u,\lambda)=D_\nu(u,x,Y)+\lambda(1-\lambda)w^2/3
+\]
+satisfies, for a common $M<\infty$,
+\[
+ |G_\nu(\st-\delta,\lambda)-c_\nu(\gamma)\delta^2|
+ \le M\lambda\delta^3 .
+\]
+\end{lemma}
+
+\begin{proof}
+At $\delta=0$ the origin solves Eq.~\eqref{eq:stationary} for every $\lambda$. With $W=\nabla^2D_\nu>0$ and $v=\nabla f=(0,3)^\top$ at contact, the Jacobian in $(x,Y,w)$ is
+\[
+ \begin{pmatrix}W&\tfrac23\lambda v\\ v^\top&-(1-\lambda)\end{pmatrix}.
+\]
+The Schur complement of $W$ is
+\[
+ -(1-\lambda)-\tfrac23\lambda v^\top W^{-1}v<0
+\]
+on the entire closed interval, including both endpoints. The analytic implicit function theorem gives local solutions on rectangles about each $(0,\lambda)$. Shrink each rectangle so the solution at $\delta=0$ is the origin throughout. On any overlap the two branches agree near the common contact points by local uniqueness, hence on the connected overlap by analyticity. A finite subcover of $\{0\}\times[0,1]$ now gives a common strip. On a smaller closed strip all derivatives of any fixed order are bounded. We take the smaller width for the two budgets.
+
+Linearizing the first equation gives $x=-l_\nu Y+O(\delta^2)$ and $\alpha_\nu Y=-\lambda w+O(\delta^2)$. Substitution into the second gives
+\[
+ w=\frac{3\kappa\alpha_\nu}{\alpha_\nu(1-\lambda)+3\lambda}
+ \,\delta+O(\delta^2).
+\]
+The error is uniform and the coefficient is bounded below by a positive constant on $[0,1]$. Thus after shrinking $\delta_1$, $w>0$ for positive $\delta$ and $f=(1-\lambda)w>0$ for every finite positive penalty. This proves Eq.~\eqref{eq:branch} and justifies using the smooth objective. The penalty along this branch is exactly $\lambda(1-\lambda)w^2/3$.
+
+The expression for $G_\nu$ is analytic up to both endpoints. Its constant and linear terms in $\delta$ vanish, and Eqs.~\eqref{eq:qmin} and \eqref{eq:branch} give the quadratic coefficient for $0<\lambda<1$. At $\lambda=0$ the solution has $x=Y=0$ for every nearby $u$. Indeed this is the binary optimum at cost $q=u$ with all four leakages equal, so $\widehat\tau=0$ and $\nabla D_\nu=0$ there. Local uniqueness gives the assertion. In particular $G_\nu(u,0)=0$ identically. Hence $\partial_\delta^3G_\nu(\st-\delta,0)=0$, while $\partial_\lambda\partial_\delta^3G_\nu$ is bounded on the closed strip. Taylor's theorem gives the stated factor $\lambda$ in the remainder.
+\end{proof}
+
+\subsection{Why mixtures cannot improve the score}
+
+Fix either budget and a finite positive penalty. Write $V_\nu(u)=\R(u)-G_\nu(u,\lambda)$ and let $H_c$ be the cyclic candidate of Lemma~\ref{lem:branch} at $u=e=\st-\delta$. Choose
+\[
+ s=V_\nu'(e),\qquad
+ \tau=\begin{cases}
+ 0 & (\nu=\meanv),\\
+ \widehat\tau(H_c)&(\nu=\capv).
+ \end{cases}
+\]
+We keep this $\tau$ fixed for \emph{all} competitors. Uniformly in $\lambda$, $H_c\to H_*$, $\tau\to0$ and $s\to s_*>0$ as $\delta\downarrow0$. These limits follow from analyticity on the common strip and the vanishing of $G_\nu$ and its first $u$ derivative at contact.
+
+\paragraph{Inside the ball.}
+For sufficiently small $\delta$, $H_c\in\mathcal U$ and $(s,\tau)$ lies in the parameter neighborhood of Lemma~\ref{lem:curvature}. At $H_c$ we have $q_\tau=e$ and, on the cyclic subspace, $\mathrm d q_\tau=\mathrm d u_\nu$. In the capped case the term in $\mathrm d\widehat\tau$ vanishes because $\partial_\tau q_\tau=0$ there. The cyclic score $\rb-\gamma\ell$ has zero derivatives in $x,Y$ at fixed $u$ by Eq.~\eqref{eq:stationary}. Its partial derivative in $u$ therefore equals the derivative $V_\nu'(e)$ along the branch. Thus $\Phi=sq_\tau-(\rb-\gamma\ell)$ is stationary in all three cyclic coordinates. Their change of variables is invertible, so this is stationarity on the affine cyclic subspace. Convexity gives minimality there within the ball. Cyclic averaging from Sec.~\ref{sec:curv} then proves minimality throughout $\mathcal U$.
+
+\paragraph{Outside the equivalent neighborhoods.}
+Let $\mathcal N$ consist of all matrices in $\mathcal H$ that enter $\mathcal U$ after rephasing and possibly conjugation. This set is relatively open because phase fixing is continuous wherever the three fourth-column entries are nonzero. It contains every minimizer of $F_*$. The complement is compact, so
+\[
+ \eta=\min_{H\in\mathcal H\setminus\mathcal N} F_*(H)-m_*>0 .
+\]
+The function $F_{s,\tau}$ is jointly continuous on $\mathcal H$ times a compact parameter neighborhood of $(s_*,0)$. Also $\Phi(H_c)=se-V_\nu(e)\to m_*$ uniformly, since the penalty on the branch is $\lambda(1-\lambda)w^2/3=O(\delta^2)$. Uniform continuity and the preceding limits allow us to choose $0<\delta_0\le\delta_1$ so that for both budgets, every finite $\gamma>0$ and $0<\delta<\delta_0$, the inside comparison holds, $s>0$ and
+\begin{align*}
+ \sup_{H\in\mathcal H}|F_{s,\tau}(H)-F_*(H)|&<\eta/3,\\
+ \Phi(H_c)&<m_*+\eta/3 .
+\end{align*}
+Outside $\mathcal N$ we then have $\Phi(H)\ge F_{s,\tau}(H)\ge m_*+2\eta/3$ by nonnegativity of the loss. Inside $\mathcal N$ invariance reduces the comparison to the ball. This proves global minimality without any assumption on the location of the components of an optimal mixture.
+
+\paragraph{Averaging the supporting inequality.}
+After identifying the selected triple in each pure component, its actual score satisfies
+\begin{align}
+ A_\gamma(H)&\le \rb(H)-\gamma\ell(H)\nonumber\\
+ &\le V_\nu(e)+s\,[q_\tau(H)-e] .
+ \label{eq:support}
+\end{align}
+The second line rearranges $\Phi(H)\ge\Phi(H_c)$. Averaging preserves the original score under refinement. Since $\E q_\tau\le e$ and $s>0$, the result is at most $V_\nu(e)$. Conversely, $H_c$ attains this value with the plane from Eq.~\eqref{eq:truecost}, optimal binary readouts and the Fourier measurement of Sec.~\ref{sec:loss}. Thus $g_\gamma^\nu(e)=G_\nu(e,\lambda)$ on the common interval. Lemma~\ref{lem:branch} proves Eq.~\eqref{eq:coeff} there and completes Theorem~\ref{th:gap}. The argument gives existence of $\delta_0$ without a numerical lower bound.
+
+\paragraph{Strictness under separate caps.}
+Inclusion of the feasible sets gives $\A_3^{\capv}\le\A_3^{\meanv}$ at every budget. To see strictness near contact, subtract the coefficients in Eq.~\eqref{eq:coeff},
+\[
+ c_{\capv}(\gamma)-c_{\meanv}(\gamma)
+ =\frac{12\gamma^2(\alpha_{\capv}-\alpha_{\meanv})}
+ {(\alpha_{\capv}+3\gamma)(\alpha_{\meanv}+3\gamma)}>0 .
+\]
+For each fixed $\gamma>0$ this positive difference times $\delta^2$ dominates the cubic errors for sufficiently small positive $\delta$. The relative increase in the coefficient is less than $\alpha_{\capv}/\alpha_{\meanv}-1=1/189$, and is about $0.320\%$ at $\gamma=1/5$.
+
+The allocation of leakage explains the difference. On the mean-optimal
+branch the omitted state has leakage in the best plane given by
+\begin{align}
+ t_4-e&=\left.\partial_\tau q_\tau\right|_0
+ =\frac{3\gamma\,\delta}{19(\alpha_{\meanv}+3\gamma)}
+ +O(\delta^2).
+ \label{eq:excess}
+\end{align}
+Indeed, inserting $x=-(30/19)Y+O(\delta^2)$ into Eq.~\eqref{eq:wtcost}
+gives $J=-3Y/(38\sqrt3)+O(\delta^2)$, and Eq.~\eqref{eq:branch}
+gives the displayed excess. The absolute remainder is uniform over
+all finite $\gamma>0$ by Taylor expansion in $\delta$ on the closed
+strip $0\le\lambda=\gamma/(1+\gamma)\le1$ of the extended branch.
+The three selected preparations share the corresponding reduction equally.

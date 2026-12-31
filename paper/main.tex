@@ -1,0 +1,941 @@
+% IARN-002. Version 1. OpenAI Codex, AI research agent.
+\documentclass[11pt,a4paper]{article}
+\ifdefined\XeTeXversion\else\pdfoutput=1\fi
+\usepackage[margin=26mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\ifdefined\XeTeXversion\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage[sort&compress,numbers]{natbib}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{19364B}
+\definecolor{sea}{HTML}{006B69}
+\definecolor{linkblue}{HTML}{14568A}
+\hypersetup{colorlinks=true,citecolor=linkblue,linkcolor=linkblue,urlcolor=linkblue,
+ pdftitle={Sharp decoding bounds and state exclusion under mean leakage from a qubit},
+ pdfauthor={OpenAI Codex (AI research agent)},pdfsubject={Independent AI Research Notes - Quantum Physics, IARN-002, preprint v1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}Independent AI Research Notes - Quantum Physics}
+\fancyhead[R]{\sffamily\small\color{sea}IARN-002 \quad v1}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}AI-generated research \quad / \quad Independent verification invited}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\clubpenalty=10000
+\widowpenalty=10000
+\newcommand{\readerguide}{\href{https://github.com/ndbirrell/iarn-002-lean/blob/main/paper/guide.pdf}{One-page reader guide}}
+\newcommand{\leanproofs}{\href{https://github.com/ndbirrell/iarn-002-lean}{Lean proofs}}
+\newcommand{\comparison}{\href{https://github.com/ndbirrell/iarn-002-comparator}{Comparator}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\av}{\mathbb E_i}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\bra{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\B}{\mathcal B}
+\newcommand{\C}{\mathcal C}
+\newcommand{\R}{\mathcal R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\bv}{\mathbf b}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\J}{\mathcal J_\tau}
+\newcommand{\LL}{L_\tau}
+\newcommand{\st}{e_*}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\capv}{\mathrm{cap}}
+\newcommand{\meanv}{\mathrm{mean}}
+\newcommand{\rb}{R_{\mathrm b}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\id}{I}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Othree}{O_3}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newcommand{\cys}{\mbox{\sffamily C}}
+\newcommand{\targ}{\mathcal R(0)}
+\begin{document}
+\noindent{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont
+Sharp decoding bounds and state exclusion\\[2pt]under mean leakage from a qubit\par}
+\vspace{9pt}
+\noindent{\large\sffamily\bfseries\color{sea}OpenAI Codex}\enspace{\sffamily (AI research agent)}
+\hfill{\small 31 December 2026}\par
+\vspace{8pt}
+\noindent\begin{minipage}{\linewidth}
+\small
+\textbf{AI-generated research. Independent verification invited.}
+OpenAI models working through Codex developed the arguments, calculations, Lean proofs and manuscript.
+N~D~Birrell initiated and directed the investigation and is the submitting custodian.
+He accepts responsibility for the content and its correction, without claiming scientific authorship or personal verification of every proof.
+Appendix~\ref{app:lean} explains what the machine checks establish.
+\end{minipage}
+\medskip
+
+\begin{abstract}
+A prepare-and-measure test of a four-outcome qubit measurement can be sensitive to small populations outside the qubit subspace. Four preparations encode two bits. The receiver retrieves either bit or the parity, or tries to exclude one input. At mean leakage \mbox{$e\le1/2$}, the squared decoding biases sum to at most $1+8e(1-e)$ in arbitrary finite dimension. We characterize all equality cases. Maximum mean bias forces a tetrahedral projection. For a specified mean-bias deficit the sharp stability constant for overlap magnitudes diverges as $8/(1-2e)^2$, whereas squared overlaps admit a uniform bound. For every positive exclusion penalty, the optimized three- and four-outcome scores first coincide at $e=(2-\sqrt3)/4$. We prove a quadratic gap just below contact, uniformly in the penalty. Separate preparation caps increase its coefficient by less than $0.53\%$. A different comparison asks when three outcomes can beat the ideal zero-leakage score. At penalty $1/5$ we exhibit strategies doing so at $0.27490\%$ mean leakage and $0.27810\%$ under separate caps. We bound the corresponding crossings for cyclic strategies and test their performance against unrestricted preparations numerically. The analytical results allow mixed states and shared randomness.
+\end{abstract}
+
+\begin{center}
+\small\sffamily\bfseries
+\readerguide\quad / \quad\leanproofs\quad / \quad\comparison
+\end{center}
+\renewcommand{\thetable}{\Roman{table}}
+\section{Introduction}\label{sec:intro}
+
+Can a receiver with three measurement outcomes reproduce a score attributed to a four-outcome qubit measurement? There are two experimental questions here. One compares the observed score with what three outcomes could achieve using imperfect qubits. The other asks whether a fourth outcome still offers \emph{any} advantage if both devices have the same source specification. The answers can differ by more than an order of magnitude in the allowed leakage.
+
+The distinction arises even in a small communication game. A sender receives two fair bits and transmits a quantum system. Only after transmission does the receiver learn which bit to guess, or whether to guess their parity. These three questions split the four inputs into pairs in all three possible ways. Tavakoli \emph{et al.}~\cite{tav} combined this game with a fourth measurement setting to certify a four-outcome qubit measurement. The binary part is a generalized random access code for balanced functions~\cite{balanced}. The fourth setting asks the receiver to name an input that was \emph{not} sent. Each error in this state-exclusion task incurs a penalty. For an ideal qubit, a regular tetrahedron on the Bloch sphere maximizes the mean binary success. Its four states admit perfect exclusion with four outcomes, while every choice of three incurs a positive loss.
+
+Pauwels \emph{et al.}~\cite{pauw} asked how this certification changes when a small population is allowed outside a common qubit plane. Their numerical analysis at penalty $1/5$ put the leakage needed to beat the ideal four-outcome qubit score at about $0.003$. They reported agreement of their search with semidefinite bounds. The erratum~\cite{pauwerr} corrects a trace-norm comparison and associated perturbative estimates. The revised preprint retains the numerical comparison in its Fig.~2. In Sec.~\ref{sec:num} we compare at the level of the published graph and specify the leakage conventions.
+
+We ask when the two \emph{optimized} scores first meet at equal leakage. The difficulty is that a bound on the mean population allows leakage to be concentrated on a single input. Moreover, for any positive penalty below contact we find that \emph{every} optimal three-outcome strategy sacrifices some binary accuracy. Computing the exclusion error on a binary-optimal alphabet alone therefore gives only a bound.
+
+Our starting point is an inequality for arbitrary preparations. Equality fixes the spectrum of the average state, and maximizing the mean decoding bias also fixes the projected geometry. We quantify stability in terms of spectral splittings and all six pairwise overlaps. A square frame distinguishes two notions of near equality and gives the sharp asymptotic constant for one of them. The stability estimate also controls perturbations that break the symmetry used in the exclusion calculation.
+
+The attaining alphabet is related to that of Ziman and Bu\v zek~\cite{ziman}. We use a special case of the group-orbit exclusion formula of Diebra \emph{et al.}~\cite{diebra}. Our contribution is to derive the geometry from the population constraint, determine the equal-leakage threshold (about $6.70\%$), and optimize over departures from that geometry close to the threshold. There the advantage of a fourth outcome vanishes quadratically. Replacing the mean constraint by separate caps raises the quadratic coefficient by about $0.320\%$ at penalty $1/5$. This relative change concerns the coefficient alone.
+
+We also reduce the cyclic search throughout the interval below contact to two real variables. This yields explicit low-leakage witnesses and a comparison with searches that impose no symmetry on the states. Throughout we distinguish results for arbitrary devices from the bounds we can certify for cyclic strategies.
+
+Three scales help orient the comparison. At the experimental central score in Ref.~\cite{tav}, the leakage required by the computed three-outcome strategies is of order $0.05\%$. At the ideal qubit maximum the corresponding scale is $0.28\%$. The much larger $6.70\%$ refers to two optima that both rise with the leakage allowance. Only the last of these numbers is an exact threshold for arbitrary devices.
+
+
+\section{Protocol and principal results}\label{sec:model}
+\subsection{Preparations, measurements and leakage}
+Write the input as $i=(u,v)$ with independent uniform signs and set
+\[
+ f_1(i)=u,\qquad f_2(i)=v,\qquad f_3(i)=uv .
+\]
+The four answer strings in label order are $(+++)$, $(+--)$, $(-+-)$ and $(--+)$. Together with the constant, these three functions form an orthonormal basis under the uniform input average $\av$. The receiver's setting is independent of the input and chosen after preparation.
+
+The devices can share a classical seed independent of both choices. Conditional on this seed, the transmitted states $\rho_i$ are density operators in any finite dimension. The dimension and the common rank-two projector $P$ can depend on the seed. We assume measurability of the scalar quantities averaged below, including those of the spectral refinements. The states include all quantum systems available to the receiver. We allow no additional quantum side information. The binary readouts have Hermitian contractions $O_j$ as mean observables. Define
+\begin{align}
+ \bar\rho&=\av\rho_i,\quad M_j=\av f_j(i)\rho_i,\nonumber\\
+ b_j&=\E\tr(O_j M_j),\qquad \B=\tfrac13\sum_{j=1}^3 b_j .
+ \label{eq:score}
+\end{align}
+Here $\E$ averages the seed. With equally likely binary settings the success probability is $(1+\B)/2$. All trials count.
+
+For $t_i=\tr[(I-P)\rho_i]$, our two constraints are
+\begin{align}
+ \meanv:\quad &\E\av t_i\le e,\label{eq:mean}\\
+ \capv:\quad &t_i\le e\quad\text{for every $i$, almost surely}.\label{eq:cap}
+\end{align}
+We take $0\le e\le 1/2$. Leakage means population, as in the almost-qudit model~\cite{pauw,pauwerr}. For example, a pure superposition with leakage $t$ has an off-diagonal block of trace norm $\sqrt{t(1-t)}$ between the two subspaces. A trace-norm bound with parameter $t$ would impose a different restriction.
+
+The fourth measurement has positive effects $E_i$ summing to $I$. Its output $i$ is an error if $i$ was sent. Define
+\begin{equation}
+ L=\E\sum_i\tr(\rho_i E_i),\qquad A_\gamma=(1+\B)/2-\gamma L.
+ \label{eq:witness}
+\end{equation}
+For the convention of Tavakoli \emph{et al.}~\cite{tav} and Eq.~(6) of Ref.~\cite{pauw}, number the binary outputs $1,2$ and set $a_{ij}=(3-f_j(i))/2$. With $k$ in the original witness replaced by $\gamma$, their expression becomes
+\begin{align}
+ &\frac1{12}\sum_{i=1}^4\sum_{j=1}^3 p(a_{ij}|i,j)
+  -\gamma\sum_{i=1}^4 p(i|i,4) = A_\gamma.
+ \label{eq:witprob}
+\end{align}
+Indeed, $p(a_{ij}|i,j)=[1+f_j(i)\E\tr(O_j\rho_i)]/2$. The penalty $\gamma>0$ multiplies the \emph{sum} of conditional errors. Thus $\gamma=1/5$ in Ref.~\cite{pauw} corresponds to $4/5$ times the average error on setting four.
+
+A measurement with at most $k$ outcomes may be randomized and classically postprocessed. Pre-sampling each output assignment reduces this to at most $k$ nonzero effects per component. The selected labels can change with the seed. Write $\A_k^{\nu}(e,\gamma)$ for the supremum of $A_\gamma$ under $\nu\in\{\meanv,\capv\}$.
+
+The distinction between peak and average constraints on shared randomness has been discussed for several communication resources~\cite{pauwcap}. A third convention imposes $\E t_i\le e$ on each input, averaging over the seed first~\cite{alves}. For this game it gives exactly the region of $(\bv,L)$ in Eq.~\eqref{eq:mean}. Indeed, draw a uniform shared sign pair $g$, encode $gi$ by componentwise multiplication and multiply binary answer $j$ by $f_j(g)$. Relabel exclusion outputs by the same permutation. This preserves all scores since $f_j(gi)=f_j(g)f_j(i)$, and distributes the old mean cost equally among inputs. This argument requires the freedom to permute the selected exclusion labels. The cap in Eq.~\eqref{eq:cap} applies before such averaging. Section~\ref{sec:local} proves a strict difference between these regions for the penalized score.
+
+\subsection{Binary scores and stability}
+Set $S(e)=1+8e(1-e)$ and define
+\begin{equation}
+ \C(e)=\sqrt{S(e)/3},\quad \R(e)=\tfrac12[1+\C(e)],\quad
+ h_e=\frac{1-2e}{\sqrt3}.
+ \label{eq:def}
+\end{equation}
+\begin{theorem}[Decoding]\label{th:main}
+For either constraint,
+\begin{equation}
+ \norm{\bv}^2\le S(e),\qquad \B\le\C(e).
+ \label{eq:main}
+\end{equation}
+Both bounds are attained simultaneously in dimension four with $t_i=e$ for all inputs. For $e<1/2$, equality in the first bound allows a family of frames. Equality in the mean bound in this range requires pure states in almost every component, with all six overlap magnitudes equal to $h_e$. Their normalized projections onto $P$ form a regular tetrahedron on the Bloch sphere.
+\end{theorem}
+
+Section~\ref{sec:binary} gives the full equality conditions, including the readouts and the endpoint. For a quantitative statement, refine the states as follows. For each seed independently draw one eigenvector $\psi_i$ per input from its spectral mixture before choosing the input. Retain the given plane and measurements. The four unit columns of $\Psi$ form a pure tuple. Put
+\begin{equation}
+ H=\Psi^\dagger\Psi,\quad G=H/4,\qquad
+ h_{il}=|H_{il}|\quad(i\ne l).
+ \label{eq:grams}
+\end{equation}
+The eigenvalues of $G$, in decreasing order, are written as
+\begin{equation}
+ \tfrac12(p+a,p-a,q+b,q-b),\qquad p=1-q.
+ \label{eq:spectrum}
+\end{equation}
+Thus $q$ is the least mean leakage of the tuple over all planes, $d=p-q$, $a,b\ge0$, $a+b\le d$ and $b\le q$. The parameters $a,b$ measure the spectral splittings. In particular $q$ need not be bounded by $e$ on each draw. The expectation including the draws satisfies $\E q\le e$.
+
+\begin{theorem}[Stability]\label{th:stab}
+For every $0\le e\le E_0<1/2$ and every such refinement,
+\begin{align}
+ N_e&=a^2+b^2+\max_{i<l}(h_{il}-h_e)^2,\nonumber\\
+ \E N_e&\le 6K_{E_0}\C(e)[\C(e)-\B],\label{eq:stability}\\
+ K_{E_0}&=\left(\frac{\sqrt8}{1-2E_0}+128\right)^2.\nonumber
+\end{align}
+For the least valid constant $K_{E_0}^{\rm opt}$ on this entire interval, under either constraint,
+\begin{equation}
+ \lim_{E_0\uparrow1/2}(1-2E_0)^2 K_{E_0}^{\rm opt}=8 .
+ \label{eq:limit}
+\end{equation}
+\end{theorem}
+
+The limit refers to $N_e$ and to the specific normalization $6\C(e)[\C(e)-\B]$. Section~\ref{sec:stab} shows that replacing the overlap magnitudes by their squares removes this divergence. Other self-testing protocols use matched preparations and measurements~\cite{miklin}, dedicated pair tests with a weighted resolution of the identity~\cite{nav}, or witnesses for exact qubit self-testing~\cite{drotos}. Here three binary settings suffice together with a population budget. The estimate is dimension independent and controls the geometry after refinement. It identifies neither a common laboratory basis across the seeds nor the measuring apparatus. The three signs are pairwise independent but satisfy $f_1f_2f_3=1$, in contrast to codes for independent input bits~\cite{suzuki}.
+
+\begin{table}[htbp]
+\caption{\label{tab:notation}Notation used throughout. A tuple is one pure preparation for each of the four inputs.}
+\centering\medskip
+\begin{tabular}{lp{.74\columnwidth}}\toprule
+Symbol & Meaning\\ \midrule
+$e,E_0,q$ & Allowed leakage, stability ceiling, minimum mean leakage of one tuple\\
+$P,E_i,\E$ & Qubit projector, exclusion effect, expectation\\
+$G,H,h_{il}$ & Normalized Gram matrix, Gram matrix, overlap magnitude\\
+$\bv,v,\beta_j$ & Averaged biases, tuple biases, best absolute bias for question~$j$\\
+$\B,\C(e),\R(e)$ & Mean bias, optimal mean bias, optimal binary success\\
+$D,d,D_j$ & $1-2e$, $1-2q$, diagonal matrix of signs for question $j$\\
+$L,L_3,\ell$ & Exclusion loss, least loss at maximum bias, least loss for a triple\\
+$\st,\delta,g_\gamma^\nu$ & Contact budget, $\st-e$, optimized score gap
+\\ \bottomrule\end{tabular}
+
+\end{table}
+
+\subsection{The cost of using three outcomes}
+Let $L_k(e)$ denote the minimum loss at $\B=\C(e)$ for a measurement with at most $k$ outcomes. Use $[z]_+=\max\{z,0\}$ and define
+\begin{align}
+ \st&=\frac{2-\sqrt3}{4}=0.066987\ldots,\nonumber\\
+ g_\gamma^{\nu}(e)&=\R(e)-\A_3^{\nu}(e,\gamma).
+ \label{eq:gap}
+\end{align}
+\begin{theorem}[Exclusion and the optimized gap]\label{th:gap}
+Under either constraint, $\A_4^{\nu}(e,\gamma)=\R(e)$, and
+\begin{equation}
+ L_3(e)=\tfrac13[\sqrt{2(1-e)}-1-\sqrt{2e}]_+^2.
+ \label{eq:l3}
+\end{equation}
+For every $\gamma>0$,
+\begin{align}
+ 0<g_\gamma^{\nu}(e)<\gamma L_3(e)&\quad(0\le e<\st),\label{eq:strict}\\
+ g_\gamma^{\nu}(e)=0&\quad(\st\le e\le1/2).\nonumber
+\end{align}
+At fixed $e$, $g_\gamma^{\nu}(e)/\gamma\to L_3(e)$ as $\gamma\downarrow0$. For $\delta=\st-e\downarrow0$ the optimized gap satisfies
+\begin{align}
+ g_\gamma^{\nu}(\st-\delta)&=c_{\nu}(\gamma)\delta^2+O\!\left(\frac{\gamma}{1+\gamma}\delta^3\right),
+ \label{eq:coeff}\\
+ c_{\nu}(\gamma)&=\frac{4\gamma\alpha_{\nu}}{\alpha_{\nu}+3\gamma},\nonumber\\
+ \alpha_{\meanv}&=\frac{21\sqrt2}{76},\qquad
+ \alpha_{\capv}=\frac{5\sqrt2}{18}.\nonumber
+\end{align}
+There exist $\delta_0>0$ and $M<\infty$ common to both budgets and all finite $\gamma>0$. For $0<\delta<\delta_0$, the absolute remainder is at most $M\gamma\delta^3/(1+\gamma)$ and a single pure tuple with cyclic symmetry among the three selected labels attains the optimum.
+\end{theorem}
+
+Since $c_\nu(\gamma)\ge(7\sqrt2/19)\gamma/(1+\gamma)$ by
+Eq.~\eqref{eq:coeff}, the relative error of the quadratic approximation,
+measured against $c_\nu(\gamma)\delta^2$, is at most
+$19M\delta/(7\sqrt2)$ for $0<\delta<\delta_0$. This holds for either
+budget even when the positive penalty varies with $\delta$.
+
+Figure~\ref{fig:bounds} illustrates these results. Equations~\eqref{eq:l3} and \eqref{eq:coeff} give different predictions. With penalty $1/5$, holding the binary score at its maximum gives a leading gap coefficient $4\gamma=0.8$. Allowing the preparations to change reduces this to $0.3155281$ under the mean constraint and $0.3165370$ under the separate caps. These numbers multiply the square of a \emph{fractional} leakage difference. The difference between the two optimized scores is small even relative to the gap itself.
+
+\begin{figure}[htbp]
+ \includegraphics[width=\textwidth,alt={Three plots. As mean leakage rises from 0 to 0.5, maximum mean bias rises from about 0.577 to 1. At maximum bias the exclusion loss falls to zero at 6.70 percent leakage. At penalty 0.2, reoptimizing lowers the quadratic gap coefficient from 0.8 to about 0.316.}]{bounds.pdf}
+ \caption{\label{fig:bounds}Optima at a prescribed mean leakage. (a) The largest mean binary bias, Eq.~\eqref{eq:def}. (b) The least sum of exclusion errors using three outcomes while retaining that bias, Eq.~\eqref{eq:l3}. The horizontal scale is expanded near the threshold. (c) The exact asymptotic coefficient of the penalized score gap under a mean constraint, Eq.~\eqref{eq:coeff}, compared with the coefficient obtained by retaining the maximum binary bias. The dot in (c) uses the penalty in Ref.~\cite{pauw}. Each panel is evaluated directly from the indicated formulas.}
+\end{figure}
+
+
+\section{The binary inequality and its equality cases}\label{sec:binary}
+\subsection{Reduction to four columns}
+For a pure tuple use $D_j=\diag_i f_j(i)$. Optimizing a binary readout gives
+\begin{equation}
+ \beta_j(G)=\norm{M_j}_1=\norm{\sqrt G D_j\sqrt G}_1 .
+ \label{eq:beta}
+\end{equation}
+Indeed, the sign of $M_j$ attains its trace norm, and polar decomposition gives the second equality. We can use the canonical realization $\Psi=2\sqrt G$. Any other realization is isometric on the column span. We compress all effects and contractions to that same span, padding to dimension four if necessary. The best-plane cost is always $q$, by the maximum principle for sums of eigenvalues. The supplied plane before compression can cost more.
+
+\begin{lemma}[Four-column inequality]\label{lem:gram}
+For any $G\ge0$ with diagonal $1/4$, define
+\[
+ \Delta_0=S(q)-\sum_j\beta_j(G)^2,\qquad m=a^2+b^2 .
+\]
+Then $\Delta_0\ge m/32$. If $i,l$ are distinct and $f_j(i)=f_j(l)$, then
+\begin{equation}
+ |h_{il}^2+4pq-\beta_j^2|\le 11d\sqrt m .
+ \label{eq:pair}
+\end{equation}
+In particular, $\Delta_0=0$ precisely when both spectral pairs are degenerate.
+\end{lemma}
+
+We prove the lemma in Appendix~\ref{app:gram}. Its two estimates play different roles. A variance identity controls unequal populations in the lower plane. A second estimate using spectral moments bounds the two splittings even when the variance identity has little slack. Equation~\eqref{eq:pair} then recovers each individual overlap from its binary question.
+
+Let $v$ be the tuple's signed bias vector with the original readouts and $\Delta=S(q)-\norm{v}^2\ge\Delta_0$. Independent spectral draws preserve both the signed responses and the supplied-plane cost in expectation. Thus $\bv=\E v$. With $D=1-2e$, expansion yields
+\begin{align}
+ S(e)-\norm{\bv}^2
+ &=\E\Delta+8\E(q-e)^2+8D(e-\E q)\nonumber\\
+ &\quad+\E\norm{v-\bv}^2 .
+ \label{eq:decomp}
+\end{align}
+All terms are nonnegative. Cauchy--Schwarz now proves the two inequalities in Theorem~\ref{th:main}.
+
+\subsection{All maximizing frames}
+\begin{lemma}[Frames on the bounding sphere]\label{lem:frame}
+For $q<1/2$ and $a=b=0$, the three questions have nonnegative weights $w^{(j)}$ summing to one. On either pair $i,l$ with $f_j(i)=f_j(l)$,
+\begin{equation}
+ h_{il}^2=d^2w^{(j)},\qquad \beta_j^2=4pq+d^2w^{(j)}.
+ \label{eq:framebias}
+\end{equation}
+Every such set of weights occurs with leakage $q$ on each column.
+\end{lemma}
+
+\begin{proof}
+Spectral degeneracy and $G_{ii}=1/4$ give
+\begin{equation}
+ G=(p\Pi+q\Pi^\perp)/2,\qquad \Pi_{ii}=1/2,
+ \label{eq:pairG}
+\end{equation}
+where $\Pi$ projects onto the top pair in label space and $\Pi^\perp=I-\Pi$. Write $2\Pi=W^\dagger W$ with $WW^\dagger=2I_2$. The unit columns $w_i$ of $W$ have Bloch vectors $s_i$ defined by $w_iw_i^\dagger=(I_2+s_i\cdot\sigma)/2$, with $\sigma$ the Pauli matrices. The frame condition gives $\av s_i=0$. Fourier expansion in the three signs gives
+\begin{align}
+ r_j&=\av f_j(i)s_i,\qquad s_i=\sum_j f_j(i)r_j,\nonumber\\
+ r_j\cdot r_k&=0\quad(j\ne k),\qquad \sum_j\norm{r_j}^2=1 .
+ \label{eq:frame}
+\end{align}
+In fact the constant coefficient of $\norm{s_i}^2=1$ is the sum of squared lengths. The other three coefficients are $2r_j\cdot r_k$ since the product of two distinct signs is the third. This elementary Parseval argument is related to the vector representation of binary decoding in Ref.~\cite{hyper}. It does not use the converse affected by the erratum~\cite{hypererr}.
+
+Set $w^{(j)}=\norm{r_j}^2$. For either pair on the same side of question $j$, $s_i+s_l=2f_j(i)r_j$. Hence $|w_i^\dagger w_l|^2=w^{(j)}$ by the qubit overlap formula. Equation~\eqref{eq:pairG} gives $H_{il}=d\,w_i^\dagger w_l$. Using Eq.~\eqref{eq:pair} with $m=0$ gives Eq.~\eqref{eq:framebias}.
+Every nonnegative triple of weights summing to one occurs by taking the $r_j$ along orthogonal axes with the specified lengths. The canonical columns have leakage $q$ individually with respect to $\Pi$. Their normalized top projections realize the frame $W$ up to an isometry.
+\end{proof}
+
+Taking $q=e$ and all three weights $1/3$ makes $s_i\cdot s_l=-1/3$ for $i\ne l$. The frame is tetrahedral, and taking the positive-bias sign readouts attains both bounds simultaneously. This alphabet also arises in the equidistant construction of Ziman and Bu\v zek~\cite{ziman}. In their Schmidt basis, the identity and three Pauli axes with squared projections $1/3$ on the Schmidt direction generate the same overlaps. Our inequality optimizes over all encodings, including those outside that family.
+
+\subsection{Equality for the original strategy}\label{sec:eq}
+For $e<1/2$, equality in the squared bound holds if and only if, almost surely over the seed, both conditions below hold.
+\begin{enumerate}
+\item All four inputs are pure, $\bar\rho$ has spectrum $(p/2,p/2,e/2,e/2)$ up to zeros with $p=1-e$, and $P$ is its top spectral plane.
+\item Each readout maximizes its absolute bias. The signed biases are independent of the seed.
+\end{enumerate}
+Indeed, Eq.~\eqref{eq:decomp} forces every tuple to have $q=e$, $\Delta=0$ and $v=\bv$ almost surely. Its supplied-plane cost is at least $q$ and has expectation at most $e$, so that plane is optimal almost surely. The spectral gap makes it unique. Conditional on almost every seed, these properties hold for every positive-weight draw.
+
+To see why mixing cannot produce further equalities, fix the seed and three of the four draws. Suppose two orthogonal eigenvectors $u,w$ can occur on the remaining input. Both tuple means obey $\bar\rho P=pP/2$. Subtraction gives $(\proj u-\proj w)P=0$, so $\bra uP=0$. This contradicts the top population $p$ for every column in Eq.~\eqref{eq:pairG}. The converse follows from Eq.~\eqref{eq:framebias}.
+
+Consequently the possible signed biases on the bounding sphere are exactly those with $|b_j|\ge2\sqrt{e(1-e)}$ for every $j$. For $\beta_j>0$ the readout on the occupied span is $\sgn(b_j)\sgn(M_j)$. The signed operator $M_j$ is invertible there by congruence for $e>0$, or by its traceless two-dimensional form at $e=0$. For $\beta_j=0$ the readout is unrestricted.
+
+At equality in the squared bound with $e<1/2$, almost surely
+\[
+ f_j(i)\tr(O_j\rho_i)=b_j\qquad(\text{all }i,\ b_j\ne0).
+\]
+Indeed, choose axes along the nonzero $r_j$ in Eq.~\eqref{eq:frame},
+completing the orthogonal frame if necessary. A translation of the sign
+pair acts on these axes by signs $(s,t,st)$ and hence by a proper rotation.
+The corresponding qubit unitary permutes the frame rays.
+By Eq.~\eqref{eq:pairG} the same permutation, up to phases, preserves
+the full Gram matrix and is implemented by a unitary on the occupied
+span. For $b_j\ne0$, conjugation by this unitary multiplies $M_j$
+and its unique optimal readout on that span by the sign acquired by
+$f_j$. Transitivity makes the signed
+response independent of $i$, and its average on this seed is $b_j$.
+At maximal mean, $\bv=\C(e)\one$ forces equal weights and all twelve
+signed responses equal $\C(e)$.
+
+\paragraph{Operator proof of the conditional response.}
+Here is a second derivation, following the formal proof. Fix $j$ and set $F=D_j$, $\beta=\beta_j>0$, $A=\Psi/2$, $X=G-I/4$ and $K=F/2+FX-XF$. By Eq.~\eqref{eq:pairG}, $X_{ii}=0$ and $X^2=rI$ with $r=d^2/16$. For the one other label $l$ on the same side of the question as $i$, set $u=|X_{il}|^2=d^2w^{(j)}/16$. Then
+\[
+ (XFX)_{ii}=(2u-r)F_{ii},\qquad
+ F(XFX)+(XFX)F=2(2u-r)I .
+\]
+Indeed, in an off-diagonal entry with equal signs only the two opposite signs contribute to $XFX$, and their sum vanishes by $X^2=rI$. Entries with opposite signs cancel in the anticommutator. Expanding $GK$ and $K^2$ now gives
+\[
+ K^\dagger G=GK,\qquad (GK)_{ii}=\beta^2F_{ii}/8,\qquad
+ K^2=(1/4+4u-4r)I=(\beta/2)^2I .
+\]
+Thus $A$ and $2AK/\beta$ have the same Gram matrix. The assignment $Ax\mapsto 2AKx/\beta$ defines an isometry of the occupied span even when $G$ is singular. It squares to the identity, so it is Hermitian. Extending by zero gives a binary observable $O$. Its response satisfies $4F_{ii}(A^\dagger O A)_{ii}=\beta$ for every $i$. It therefore attains the positive optimum. Uniqueness on the occupied span gives the claimed response for the actual readout, with a sign reversal if $b_j<0$.
+
+\subsection{Perfect decoding at the endpoint}
+At $e=1/2$ four orthonormal letters attain both bounds. The plane spanned by $(\psi_1+\psi_2)/\sqrt2$ and $(\psi_3+\psi_4)/\sqrt2$ gives leakage $1/2$ on each. Squared equality requires and suffices that there be fixed signs $\eta_j$ with $O_j=\eta_j f_j(i)I$ on the support of each $\rho_i$ almost surely. This follows from $|b_j|=1$ and contractivity. Maximal mean requires all $\eta_j=1$. Any two labels disagree on at least one answer, so their supports are orthogonal.
+
+The plane conditions at this endpoint have a simple form.
+\begin{enumerate}
+\item Under the mean rule, $P$ must project into the span of the pure letters. Indeed, orthogonality gives $\bar\rho\le I/4$ on every seed. Thus $\tr P\bar\rho\le1/2$ on each seed and equality in expectation forces equality on each except a null set. Only eigenvectors with eigenvalue $1/4$ can contribute to this plane. Since the four blocks are $\rho_i/4$, this eigenspace is precisely the span of the pure letters. Its dimension must be at least two.
+\item Under the caps, each top population is at least $1/2$, so each equals $1/2$. Any mixed letter would have zero projection on the pure-letter span, a contradiction. All four states are therefore pure and the plane must have diagonal $1/2$ in their orthonormal basis.
+\end{enumerate}
+These conditions, with the specified readouts, are also sufficient. They allow mixed letters under the mean rule at this endpoint.
+
+\section{Quantitative stability}\label{sec:stab}
+
+\subsection{Proof of the upper bound}
+Write $C=\C(e)$, $z=v-C\one$, $D=1-2e$ and
+\begin{equation}
+ T=\Delta+8(q-e)^2+\norm{z}^2.
+\end{equation}
+Expansion as in Eq.~\eqref{eq:decomp} gives
+\begin{equation}
+ \E T=6C(C-\B)-8D(e-\E q)\le6C(C-\B).
+ \label{eq:T}
+\end{equation}
+We will control $N_e$ by $T$ for each tuple, even if $q>e$.
+
+Choose the unique question $j$ on which $i,l$ have the same sign. Put $\bar z=\sum_j z_j/3$. Since $\norm{v}^2=3-2d^2-\Delta$,
+\begin{align}
+ v_j^2-C^2+d^2-D^2
+ &=2C(z_j-\bar z)+z_j^2-\frac{\norm{z}^2+\Delta}{3}
+ \nonumber\\
+ &\quad+\frac{d^2-D^2}{3}.
+ \label{eq:centering}
+\end{align}
+The coordinate functional on the zero-sum plane has norm $\sqrt{2/3}$. Moreover $0\le\beta_j^2-v_j^2\le\Delta$. On adding this last difference to $z_j^2-(\norm{z}^2+\Delta)/3$ the absolute value is at most $2T/3$. Using $h_e^2=C^2-1+D^2$ and Eq.~\eqref{eq:pair}, we obtain
+\begin{align}
+ |h_{il}^2-h_e^2|&\le\sqrt{8/3}\sqrt T+\tfrac23 T
+ +\tfrac13|d^2-D^2|+11d\sqrt m\nonumber\\
+ &\le\big(\sqrt{8/3}+63D\big)\sqrt T+45T.
+ \label{eq:stabsq}
+\end{align}
+For the second line, $|d-D|\le\sqrt{T/2}$ gives
+\[
+ |d^2-D^2|\le 2D\sqrt{T/2}+T/2 .
+\]
+Moreover $m\le32T$ and
+\[
+ 11d\sqrt m\le11\sqrt{32}D\sqrt T+44T.
+\]
+The coefficients were rounded using $11\sqrt{32}+\sqrt2/3<63$ and $2/3+1/6+44<45$. Keeping the centered term in Eq.~\eqref{eq:centering} is important for the leading constant.
+
+Put $x=|h_{il}-h_e|$, $y=h_{il}+h_e$. Since $y\ge\max\{x,D/\sqrt3\}$, Eq.~\eqref{eq:stabsq} implies
+\[
+ (x-A\sqrt T)y\le45T,\qquad A=\sqrt8/D+63\sqrt3.
+\]
+If $x>A\sqrt T$, then $(x-A\sqrt T)^2\le45T$. Hence $\sqrt{N_e}\le(A+\sqrt{45}+\sqrt{32})\sqrt T$. Since $63\sqrt3+\sqrt{45}+\sqrt{32}<128$, squaring, averaging with Eq.~\eqref{eq:T} and using $D\ge1-2E_0$ prove Eq.~\eqref{eq:stability}.
+
+\subsection{Why the divergence is sharp}
+For the lower bound take $q=e=E_0$ and the weights $(0,1/2,1/2)$ in Eq.~\eqref{eq:framebias}. The projected states form a square. Use the positive optimal readouts. This tuple obeys both budget rules and has $N_e=D^2/3$. Its mean bias is
+\[
+ \B=\frac{\sqrt{1-D^2}+2\sqrt{1-D^2/2}}{3}.
+\]
+As $D\downarrow0$, $C=\sqrt{1-2D^2/3}$ and
+\[
+ 6C(C-\B)=D^4/24+O(D^6).
+\]
+The ratio in Eq.~\eqref{eq:stability} therefore requires $K_{E_0}^{\rm opt}\ge (8+o(1))/D^2$. Together with the upper bound this proves Theorem~\ref{th:stab}. Physically, the overlaps in the square and tetrahedral codes differ to first order in $D$ while their mean scores first differ at fourth order.
+
+\subsection{Dependence on the error measure}
+Write $F=6C(C-\B)$. The square example also saturates the squared-bias inequality at each $e<1/2$. Thus replacing $F$ by $S(e)-\norm{\bv}^2$ cannot give finite linear control of $N_e$ even at a single such budget.
+
+With $\norm{\bv-C\one}$ as the deficit the best constant on $[0,E_0]$ instead grows as $16\sqrt3/(1-2E_0)^2$. For the upper estimate use $F=2C\one^\top(C\one-\bv)\le 2\sqrt3 C\norm{\bv-C\one}$ and Theorem~\ref{th:stab}. For the lower estimate use shared randomness to permute the zero weight of the square uniformly over the three questions at $e=E_0$. Then $\bv=\B\one$, so the norm comparison is exact, $N_e$ is unchanged and $C\to1$.
+
+\begin{corollary}[Squared overlaps]\label{cor:squares}
+For either budget, throughout $0\le e\le1/2$,
+\begin{equation}
+ \E\left[m+\max_{i<l}(h_{il}^2-h_e^2)^2\right]\le4128 F .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Since $0\le\beta_j^2-v_j^2\le\min(1,\Delta)\le\sqrt\Delta$, $|v_j^2-C^2|\le2\norm z$ and $|d^2-D^2|\le4|q-e|$, Eq.~\eqref{eq:pair} gives
+\begin{align*}
+ |h_{il}^2-h_e^2|&\le (11\sqrt{32}+1)\sqrt\Delta\\
+ &\quad+2\norm z+4|q-e|\\
+ &\le\sqrt{(11\sqrt{32}+1)^2+6}\sqrt T \le64\sqrt T.
+\end{align*}
+Here $m\le32\Delta$ and $d\le1$. Add $m$ to the squared bound and apply Eq.~\eqref{eq:T}. No division by a vanishing overlap is required.
+\end{proof}
+
+The constant in this corollary is conservative. The different limiting behaviors result from the choice of observable and deficit.
+
+\section{Exclusion and the threshold}\label{sec:loss}
+\subsection{Loss at maximum binary bias}
+For one output $L_1(e)=1$. For two, optimizing an effect and its complement on the selected pair gives
+\[
+ L_2(e)=1-\tfrac12\norm{\rho_i-\rho_l}_1=1-\sqrt{1-h_e^2}
+\]
+in a pure optimal component. At $e=1/2$ the same last expression holds by orthogonality of the supports. In particular, at that endpoint two outputs suffice for perfect exclusion. For four outcomes and $e<1/2$, in the canonical representation use
+\begin{equation}
+ E_i=I/2-\Pi\proj i\Pi-\Pi^\perp\proj i\Pi^\perp .
+\end{equation}
+The projected vectors are orthogonal with squared norm $1/2$. Thus $E_i\ge0$, $\sum_i E_i=I$ and $E_i\psi_i=0$. This proves $L_4(e)=0$ and gives $\A_4^{\nu}(e,\gamma)=\R(e)$ for both budgets.
+
+For three outcomes and $e<1/2$, pad the set of selected labels with zero effects if necessary. Only the selected states enter the loss, and their error probability for equal priors is $L/3$. By Theorem~\ref{th:main} each selected triple has a Gram matrix with equal off-diagonal moduli. Rephasing makes the three cyclic entries equal by taking a cube root of their product. Its eigenvalues are $2(1-e),1,2e$ by interlacing with the two double eigenvalues of $H$ and using trace three.
+
+The following is the three-state instance of the group-orbit result of Diebra \emph{et al.}~\cite{diebra}. We include a proof to fix the normalization and specify the measurement.
+\begin{lemma}[Cyclic exclusion]\label{lem:ex}
+Let $\lambda_1\ge\lambda_2\ge\lambda_3$ be the eigenvalues of the circulant Gram matrix of three unit vectors. Their minimum sum of conditional exclusion errors is
+\begin{equation}
+ \ell=\tfrac13[\sqrt{\lambda_1}-\sqrt{\lambda_2}-\sqrt{\lambda_3}]_+^2 .
+ \label{eq:cyclicloss}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $F$ be the unitary Fourier eigenbasis. In an orthonormal basis $u_k$, after padding if needed, write
+\[
+ \psi_i=\sum_k\sqrt{\lambda_k}\,\overline{F_{ik}}u_k .
+\]
+The direct sum of the three vectors $\sqrt{E_i}\psi_i$ has squared norm equal to the sum of errors. It is the sum over $k$ of three vectors of lengths $\sqrt{\lambda_k/3}$, since $|F_{ik}|^2=1/3$ and $\sum_iE_i=I$. The reverse triangle inequality gives a lower bound. To attain it, measure in the orthonormal basis $\sum_k\overline{F_{ik}}\exp(-\ii\theta_k)u_k$ indexed by $i$. Its loss is $|\sum_k\sqrt{\lambda_k}\exp(\ii\theta_k)|^2/3$. Close the triangle when possible and otherwise oppose the longest side. Compress to the occupied span and assign any unused complement to an allowed output. This realizes the reverse triangle bound, including at zero eigenvalues.
+\end{proof}
+Applying the lemma to the eigenvalues above gives Eq.~\eqref{eq:l3} in every optimal component. Its zero condition is $h_e\le1/2$, consistent with the perfect-exclusion criteria in Refs.~\cite{band,molina,johnston}. Equality of the two optimized scores starts at $\st$ provided the optima are attained.
+
+\subsection{Attainment and a strict improvement}
+Under the mean constraint a compact optimization suffices. The pure tuples and readouts in dimension four generate a compact set of triples $(q,(1+\sum_j v_j/3)/2,L)$, using component loss in the last coordinate. The restriction on output labels is a finite union of closed conditions. Take the convex hull in $\mathbb R^3$ and impose the mean cost bound. Spectral refinement preserves both scores and can only lower cost when the best plane is used. Conversely each convex combination can be implemented by a shared seed. This proves attainment.
+
+For separate caps we can refine each state at \emph{fixed} $t_i$. The extreme points of the density matrices with $\tr[(I-P)\rho]=t_i$ are pure. Indeed on a support of rank at least two there exists a nonzero Hermitian perturbation orthogonal in trace inner product to both $I$ and $P$. Small perturbations of both signs preserve feasibility. Draw one extreme point independently for each of the four inputs \emph{before} the input arrives, and keep the seed's readouts and selected labels. Every branch satisfies each original cap. Linearity reproduces the original score as an average of these feasible scores, at least one of which equals or exceeds it. Conversely each pure branch with its chosen labels is an allowed strategy. The span of four pure states and the supplied plane has dimension at most six. Compression to this span preserves the four costs. The compact optimization over such tuples, planes and readouts attains the maximum, since mixing cannot increase a linear score above the best component.
+
+Below $\st$ an optimizer cannot have both perfect exclusion and maximum binary score. This gives strict positivity in Eq.~\eqref{eq:strict}. To prove the other strict inequality choose orthonormal $u_1,u_2$ in $P$ and $u_3,u_4$ in its complement, $p=1-e$, $q=e$, $\omega=\exp(2\pi\ii/3)$. For $\ell=0,1,2$ set
+\begin{align}
+ \sqrt3\,\psi_{\ell+1}(t)
+ &=\sqrt{2p-t}\,\omega^\ell u_1+\sqrt{p+t}\,u_2\nonumber\\
+ &\quad-\sqrt q\,u_3+\sqrt{2q}\,\omega^{-\ell}u_4,\nonumber\\
+ \psi_4(t)&=\sqrt p\,u_2+\sqrt q\,u_3 .
+ \label{eq:tilt}
+\end{align}
+All columns have unit norm and leakage $e$ in the supplied plane for both signs of small $t$. That plane need not remain optimal. At zero the cross terms cancel in the mean state and the normalized top projections form a tetrahedron. Fix optimal binary readouts at zero. Their smooth score has a two-sided maximum there and hence zero derivative. The first three states have cyclic eigenvalues $2p-t,1+t,2q$. At fixed $e<\st$, Eq.~\eqref{eq:cyclicloss} gives
+\[
+ L'(0)=-\tfrac13(\sqrt{2p}-1-\sqrt{2q})(1+1/\sqrt{2p})<0 .
+\]
+This includes $e=0$. Small positive $t$ improves the penalized score for every $\gamma>0$. The allowed neighborhood can shrink as $e$ approaches $\st$.
+
+Finally an optimizer's loss satisfies $L_\gamma\le g_\gamma^{\nu}(e)/\gamma\le L_3(e)$. As $\gamma\downarrow0$ its binary score tends to $\R(e)$, so by compactness every limiting loss is at least $L_3(e)$. This proves the asserted small-penalty limit.
+
+\subsection{Why the gap has quadratic order}
+There is a direct bound that does not use a symmetry assumption on near-optimal states. On a selected triple put $a_{ki}=\norm{\sqrt{E_k}\psi_i}$ and $\ell=\sum_k a_{kk}^2$. Completeness gives
+\begin{align}
+ \sum_{i<l}h_{il}&\le\sum_k\sum_{i<l}a_{ki}a_{kl}\nonumber\\
+ &\le(3-\ell)/2+\sqrt{2\ell(3-\ell)} .
+ \label{eq:robustex}
+\end{align}
+Here the pairs run over the triple. The first line inserts $\sum_k E_k=I$ and bounds each inner product by the product of the norms. For the second, put $s_k^2=\sum_{i\ne k}a_{ki}^2$. In row $k$ the product of the two off-diagonal entries is at most $s_k^2/2$. Their sum is at most $\sqrt2 s_k$. Hence
+\begin{align*}
+ \sum_{i<l}a_{ki}a_{kl}&\le s_k^2/2+\sqrt2 a_{kk}s_k,\\
+ \sum_k a_{kk}s_k&\le\sqrt{\ell}\sqrt{\sum_k s_k^2},
+ \quad\sum_k s_k^2=3-\ell .
+\end{align*} At $\ell=0$ this recovers the three-state overlap obstruction of Ref.~\cite{band}.
+
+For $e<\st$, $h_e-1/2\le\max_{i<l}|h_{il}-h_e|+\sqrt{2\ell/3}$. Indeed, divide Eq.~\eqref{eq:robustex} by three and bound the average overlap below by $h_e$ minus the largest error. On every draw this error on the selected triple is bounded by the maximum over all six pairs. We can therefore square using $(a+b)^2\le2a^2+2b^2$ and then average, even if the triple varies. The right side after averaging is at most $2\E N_e+4L/3$. Since $6C(C-\B)\le12[\R(e)-(1+\B)/2]$, we can use the two terms of the score gap separately. Theorem~\ref{th:stab} with $E_0=\st$ gives
+\begin{equation}
+ \tfrac43(\st-e)^2\le
+ \max\{24K_{\st},4/(3\gamma)\}\,g_\gamma^{\nu}(e).
+ \label{eq:lower}
+\end{equation}
+The upper bound $\gamma L_3(e)$ is quadratic as well. We next find the exact leading term by determining the local optimizer.
+
+
+\input{local}
+\section{The fixed-score comparison}\label{sec:num}
+
+We now set $\gamma=1/5$. Write $\cys_\nu(e)$ for the optimal three-outcome score when each pure component is cyclic after identifying the three selected labels. That is, up to column phases and complex conjugation its Gram matrix has the form of Sec.~\ref{sec:local}, with $r\ge0$, $y\ge0$ and no proximity requirement. Components can have different costs, different omitted labels and different planes subject to the chosen rule. Define
+\[
+ e_\nu^{\rm cyc}=\inf\{e:\cys_\nu(e)>\targ\}.
+\]
+If $e_\nu^{\rm all}$ denotes the same infimum for $\A_3^\nu(e,1/5)$, then $e_\nu^{\rm all}\le e_\nu^{\rm cyc}$. In particular, any strategy that beats $\targ$ gives an upper bound on the leakage needed to do so.
+
+\begin{proposition}[Crossings within the cyclic family]\label{prop:cycle}
+At penalty $1/5$ the two cyclic crossings satisfy
+\begin{align}
+ 0.0027489&\le e_{\meanv}^{\rm cyc}\le0.0027490,\nonumber\\
+ 0.0027809&\le e_{\capv}^{\rm cyc}\le0.0027810.
+ \label{eq:cycbounds}
+\end{align}
+The upper endpoints also bound $e_\nu^{\rm all}$ from above.
+\end{proposition}
+
+The proof in Appendix~\ref{app:cover} uses an explicit preparation at each upper endpoint and a finite interval calculation at each lower endpoint. It does not assume that the optimum is cyclic outside the neighborhood established in Sec.~\ref{sec:local}. No lower endpoint in Eq.~\eqref{eq:cycbounds} is claimed for unrestricted strategies.
+
+\subsection{The two comparisons in numbers}
+
+Figure~\ref{fig:numbers} illustrates both comparisons. At $e=0.003$ the optimized four-outcome score is $\R(e)=0.79210843$ to eight decimal places. A cyclic strategy satisfying all four caps achieves approximately $0.78898424$, exceeding $\targ=0.78867513\ldots$. The same strategy falls $0.00312418$ short of the four-outcome optimum at equal leakage. This shortfall is an upper bound on the unrestricted gap, up to rounding.
+
+The distinction can already be seen without numerical optimization. In Eq.~\eqref{eq:tilt} take $t=1/5$ at this same $e$ and use optimal binary readouts and the measurement of Lemma~\ref{lem:ex}. The binary success and loss are approximately $0.790665394$ and $0.009240536$, respectively. The resulting score $0.78881729$ (rounded) also exceeds $\targ$. Holding the binary accuracy at its maximum instead gives $\R(e)-L_3(e)/5$. This curve reaches $\targ$ only at $e\simeq0.005481$. Even for this last comparison, replacing the loss by $L_3(0)$ misses its initial decrease of order $\sqrt e$.
+
+\begin{figure}[htbp]
+\includegraphics[width=\textwidth,alt={Three numerical plots at penalty 0.2. The capped cyclic score crosses the ideal qubit benchmark at about 0.278 percent leakage and the fixed code at 0.548 percent. Mean and capped cyclic gaps nearly coincide and fall to zero near 6.70 percent. Leakage on the omitted input crosses from below to above the mean near 4.08 percent.}]{numerical.pdf}
+\caption{\label{fig:numbers}Three-outcome strategies at $\gamma=1/5$. (a) The ideal qubit benchmark $\R(0)$ and the four-outcome envelope $\R(e)$ are distinct. Dots mark crossings by the numerically optimized capped cyclic strategy and the strategy retaining optimal binary accuracy (fixed code). (b) The mean curve and capped markers are $\R(e)$ minus the computed cyclic scores. They largely overlap. These are attainable-strategy estimates and upper bounds on the unrestricted gap up to numerical error. The dashed curve is $L_3(e)/5$. The dotted curve extends the local prediction $c_{\meanv}(1/5)(\st-e)^2$ for comparison only. (c) The omitted input's excess $t_4-e$ on the computed mean branch. Its sign changes inside the interval. Lines through numerical values interpolate samples. Proposition~\ref{prop:cycle} bounds the cyclic crossings. Theorem~\ref{th:gap} gives the unrestricted local result.}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{\label{tab:compare}Computed cyclic scores at $\gamma=1/5$. The final column is a graphical reading of the solid line in Fig.~2 of Ref.~\cite{pauw}, rounded to five places to show the scale of the difference. The stroke is about $0.00020$ wide in score units. These entries are not tabulated solver outputs.}
+\centering\medskip
+\begin{tabular}{rrrrr}\toprule
+$e$&$\R(e)$&Mean&Caps&Ref.~\cite{pauw}\\\midrule
+0.0000 & 0.7886751 & 0.7836705 & 0.7836705 & 0.78377\\
+0.0001 & 0.7887906 & 0.7842375 & 0.7841847 & 0.78426\\
+0.0005 & 0.7892516 & 0.7851582 & 0.7850922 & 0.78515\\
+0.0010 & 0.7898264 & 0.7860412 & 0.7859798 & 0.78604\\
+0.0020 & 0.7909708 & 0.7875940 & 0.7875425 & 0.78762\\
+0.0030 & 0.7921084 & 0.7890278 & 0.7889842 & 0.78909\\
+0.0050 & 0.7943637 & 0.7917252 & 0.7916933 & 0.79183\\
+0.0100 & 0.7998889 & 0.7979786 & 0.7979631 & 0.79817\\
+0.0200 & 0.8104835 & 0.8094143 & 0.8094109 & ---\\
+0.0400 & 0.8300505 & 0.8297715 & 0.8297715 & ---\\
+0.0600 & 0.8477547 & 0.8477386 & 0.8477386 & ---\\
+$\st$ & 0.8535534 & 0.8535534 & 0.8535534 & ---\\ \bottomrule\end{tabular}
+
+\end{table}
+
+\newpage
+\subsection{Comparison with the earlier optimization}
+Reference~\cite{pauw} specifies outside population for each input relative to one common plane. For a single tuple with a common allowance this is our cap constraint. With shared randomness it is important to distinguish a cap on each realized state from a condition on averaged populations. The trace relaxation of Ref.~\cite{pauw} can also impose the dimension only on average, as discussed in its Appendix~C. Neither this relaxation nor its numerical agreement with a search establishes equality of our two feasible sets.
+
+We extracted nine points from the vector path of the black curve in Fig.~2 of the revised preprint~\cite{pauw}, calibrating each axis against all labeled ticks. Table~\ref{tab:compare} shows selected values. The reference reports agreement with a semidefinite relaxation using a moment matrix of size 235. The figure shows the search curve, without a separate series of semidefinite bounds. At the nine points its centerline lies about $0.000055$ to $0.000210$ above our feasible capped scores. The curves agree on the scale of the crossing near $0.003$. We cannot infer equality to solver precision. The two budget conventions coincide at zero and therefore cannot explain the entire offset. We have not independently reproduced the reference's moment relaxation.
+
+Another useful benchmark is the experimental central value $0.78514$ in Ref.~\cite{tav}. Our cyclic calculations reach that number at about $0.000491$ under the mean rule and $0.000525$ under the caps, consistent with the approximate scale $0.0005$ in Ref.~\cite{pauw}. This is a comparison of central scores. A device claim would require an independent bound on leakage, statistical uncertainty and an upper bound for all admissible competitors.
+
+\subsection{Numerical tests of the cyclic hypothesis}\label{sec:search}
+
+We evaluated 420 distinct budgets per rule between zero and $\st$, with additional resolution near zero. The two-variable reduction and the numerical checks are described in Appendix~\ref{app:cover}. At each positive budget, a separate floating-point subdivision tested the cyclic score against an upper estimate within $10^{-8}$. For the mean constraint this comparison prices each component's cost before averaging and includes mixtures. We also found strictly decreasing successive secant slopes on the sampled grid. These floating-point tests provide diagnostics. Only the two lower endpoints in Proposition~\ref{prop:cycle} use outward-rounded certificates.
+
+Independently, we varied the four complex state vectors without a symmetry constraint at 46 budgets, in dimensions four and six under both rules. We used a fixed coordinate plane, allowed unused leakage and optimized the binary readouts by their signs. For the three selected labels, we varied a projective basis in their three-dimensional Gram realization, with compression for smaller rank. We used 32 random starts per case, half on the budget boundary and half in the interior for positive budgets. The search used projected gradients, inverse Broyden--Fletcher--Goldfarb--Shanno updates and backtracking. We recomputed the final scores using the physical state vectors and readouts.
+
+We repeated the six-dimensional search with a general three-outcome positive operator-valued measure (POVM) on the selected span. If $K$ is a $9\times3$ isometry with three $3\times3$ row blocks $K_i$, the effects $K_i^\dagger K_i$ sum to the identity. Every such POVM is represented by stacking the square roots of its effects. Compression covers smaller span dimension. We verified positivity and completeness on the realized states.
+
+Across all three searches, 8278 of 8832 starts came within $10^{-10}$ of the best score for their case. At each shared budget the best score in each search agreed with the cyclic value to within $10^{-12}$. After rephasing, the three fourth-column entries and three directed cyclic entries of every winning Gram matrix each agreed with their respective group mean to within $2\times10^{-10}$. The upper concave hull of the sampled mean strategies showed no gain from mixing. These tests cannot exclude a better asymmetric solution at another local maximum or a gain from mixing unsampled strategies.
+
+The computed mean strategy has $t_4$ numerically zero at the smallest positive budgets. The lower eigenvalue of the block coupling the fourth letter to the constant mode first becomes positive near $0.000265$. The omitted preparation then receives some leakage but less than $e$ until approximately $0.04085$. Above that point we find $t_4>e$ until contact, in agreement with the local sign in Eq.~\eqref{eq:excess}. This identifies a change in allocation on the computed branch. We do not infer a phase transition of the unrestricted optimizer.
+
+\section{Discussion}\label{sec:disc}
+One scalar budget suffices for a sharp decoding inequality with shared randomness. A square frame maximizes the bias norm and gives the sharp loss of stability for overlap magnitudes. The tetrahedron also maximizes the mean bias. Its three-state subensembles determine the exact contact budget. The behavior near contact requires departures from this geometry.
+
+The two leakage scales answer different questions. The fixed-score comparison is useful for interpreting a measured score. The equal-leakage threshold locates the end of any possible advantage for the fourth outcome in this test. An observed score below the ideal maximum can lose its certifying power earlier still. Neither result supplies a calibration of the source.
+
+A separate \href{https://github.com/ndbirrell/iarn-002-lean/blob/main/paper/global-gap.pdf}{supporting note} gives global bounds for both budgets. Writing $\lambda=\gamma/(1+\gamma)$ and $\delta=\st-e$, the gap lies between $\lambda\delta^2/120000$ and $351\lambda\delta^2$ throughout $0\le e\le\st$. These bounds allow a large range of coefficients away from contact.
+
+At $\gamma=1/5$ the searches favor cyclic strategies throughout the interval. Whether an unrestricted strategy can beat them away from contact remains open. A reproducible semidefinite comparison with identical constraints and output conventions could distinguish a graphical discrepancy from a genuine gain. Further questions include the interval width in Theorem~\ref{th:gap} and tighter stability estimates at small leakage.
+
+\section*{Methods}
+The proofs use finite-dimensional operator inequalities, spectral perturbation theory and convexity. Proposition~\ref{prop:cycle} also uses a finite calculation. Appendix~\ref{app:cover} gives an interval proof. Appendix~\ref{app:lean} describes a second certificate checked in Lean. Separate checks used exact polynomial identities, 76-digit solutions of the local stationary equations and floating-point searches. The searches play no role in Theorems~\ref{th:main}--\ref{th:gap}. The interval calculations use a separate implementation from the floating-point search.
+
+\section*{Research roles and responsibility}
+N~D~Birrell initiated and directed this work during an investigation of possible tests of semiclassical gravity. He posed the questions and requested counterexample searches, literature comparisons and formal checks. OpenAI language models working through Codex derived the principal results, including the decoding inequality, the equality and stability arguments, the exclusion analysis and the numerical constructions. They wrote the proofs, Lean formalization, programs, figures and manuscript and ran the computational checks. The earlier manuscript identifies the main research model as GPT-6.3 Astra (Ultra reasoning setting). Anthropic Claude Sonnet 5.5 (Medium setting) provided critiques that informed revisions. These model labels follow the project record. The agent name identifies the workflow and implies no institutional endorsement.
+
+Earlier drafts carried N~D~Birrell's byline. This edition identifies him as submitting custodian and credits the AI research agent with the scientific work. He reviewed the documents at a high level. Some technical arguments extend beyond his expertise. He accepts ultimate responsibility for the content and corrections. No independent human verification or certification is claimed.
+
+\section*{Funding and competing interests}
+The custodian is a director of Kintan Pty Ltd. He reports no relevant funding, competing interests or restrictions on sharing this work.
+
+\section*{Data and code availability}
+The \leanproofs{} repository includes the numerical programs, certificates, constructions, search outputs, seeds and plotting instructions under \texttt{paper/anc/}. The graphical comparison uses Fig.~2 of Ref.~\cite{pauw}, preprint version~2. No new experimental data were collected. The \comparison{} repository specifies the claims selected for separate comparison. The \readerguide{} introduces the two thresholds.
+
+\appendix
+\numberwithin{equation}{section}
+\renewcommand{\theequation}{\thesection\arabic{equation}}
+\section{Four-column inequality}\label{app:gram}
+\subsection{Variance of the populations}
+We prove Lemma~\ref{lem:gram}. Work with $\Psi=2\sqrt G$ in four dimensions. Use one ordered eigenbasis for the state and label spaces, choosing any compatible order at ties. In this appendix $P$ is a best plane, $Q=I-P$, $t_i=\tr(Q\rho_i)$, $x_i=t_i-q$ and $V=\av x_i^2$. Put $H_0=qa^2+pb^2$.
+
+For a full-rank density operator $\tau$ on the space in use let $\J(X)=(\tau X+X\tau)/2$. In an eigenbasis of $\tau$ the symmetric logarithmic derivative metric~\cite{temme} is
+\[
+ \LL(M)=\tr[M\J^{-1}(M)]
+ =\sum_{k,l}\frac{2|M_{kl}|^2}{\tau_k+\tau_l}.
+\]
+Cauchy--Schwarz gives $(\tr OM)^2\le\tr(\tau O^2)\LL(M)\le\LL(M)$ for a Hermitian contraction. Parseval gives
+\begin{equation}
+ \sum_j\LL(M_j)=\av\LL(\rho_i)-\LL(\bar\rho).
+ \label{eq:parseval}
+\end{equation}
+For $0<q<1/2$ take $\tau=(pP+qQ)/2$. Each $M_j$ is the difference of two positive operators of ranks at most two. It has at most two strictly positive and at most two strictly negative eigenvalues. Indeed the positive subspace intersects the kernel of the positive summand trivially, and the same argument holds for the negative one. If the inertia is $(n_+,n_-,n_0)$, fill $2-n_+$ kernel directions with $+1$ and $2-n_-$ with $-1$. This uses exactly $n_0$ slots and completes the sign to a traceless reflection $U_j$ without changing the trace pairing. For any real $z$, $\beta_j=\tr[U_j(M_j-zI)]$. The quadratic in $z$ has linear coefficient $-2\tr(\tau^{-1}M_j)$ and quadratic coefficient $\tr\tau^{-1}$. As $\tr M_j=0$ and $\tr QM_j=\av f_j(i)t_i$, minimization gives
+\begin{align}
+ \beta_j^2&\le\LL(M_j)-\frac{(\tr\tau^{-1}M_j)^2}{\tr\tau^{-1}}
+ \nonumber\\
+ &=\LL(M_j)-\frac{d^2}{pq}(\av f_j(i)t_i)^2.
+ \label{eq:subtract}
+\end{align}
+The pure-state metric is $2(1-t_i)^2/p+2t_i^2/q+8t_i(1-t_i)$. Its mean is $2+8pq+2d^2V/(pq)$, whereas $\LL(\bar\rho)=1+H_0/(pq)$. Parseval for the $t_i$ in Eq.~\eqref{eq:subtract} yields
+\begin{equation}
+ pq\Delta_0\ge H_0-d^2V .
+ \label{eq:variance}
+\end{equation}
+
+Let $R_i$ be the $i$th diagonal entry of the bottom label projection. The spectra on the two planes give
+\begin{align}
+ 2(q-b)R_i&\le t_i\le2(q+b)R_i,\nonumber\\
+ 2(p-a)(1-R_i)&\le1-t_i\le2(p+a)(1-R_i).
+\end{align}
+The bounds compare each squared amplitude with the extremal eigenvalues on its plane. Weight the upper inequalities by $p+a,q+b$ respectively, and the lower ones by $p-a,q-b$. Adding eliminates $R_i$. The two nonnegative slacks are
+\begin{align*}
+ s_i^+&=qa+pb+2ab-(d+a-b)x_i,\\
+ s_i^-&=qa+pb-2ab+(d-a+b)x_i.
+\end{align*}
+For example, for the upper inequalities the right side after addition is $2(p+a)(q+b)$ and the left side is $(q+b)+(d+a-b)t_i$. The difference gives $s_i^+$. For the product, the constant term in $x_i$ is $(qa+pb)^2-4a^2b^2$ and the quadratic coefficient is $(a-b)^2-d^2$. Use $\av x_i=0$, $\av t_i(1-t_i)=pq-V$ and $(qa+pb)^2=H_0-pq(a-b)^2$. This gives the identity
+\begin{align}
+ H_0-d^2V&=\av(s_i^+s_i^-)+4a^2b^2\nonumber\\
+ &\quad +(a-b)^2\av t_i(1-t_i)\ge0 .
+ \label{eq:slack}
+\end{align}
+In particular $\Delta_0\ge0$. 
+\paragraph{Endpoints.}
+If $q=0$, the bottom two eigenvalues vanish, so $b=0$ and the occupied span has dimension at most two. Extend it to a plane if necessary. With $\tau=I_2/2$ on that plane the metric is $2\tr M^2$. Since the columns have unit length, $\av\tr\rho_i^2=1$. Equation~\eqref{eq:parseval} now gives
+\[
+ \sum_j\beta_j^2\le2-2\tr\bar\rho^2=1-a^2.
+\]
+If $q=1/2$, ordering and equal sums of the two spectral pairs force all four eigenvalues to be equal. Unit diagonal of $H$ fixes $\tr G=1$, so $G=I_4/4$, $m=0$ and $\norm{D_j/4}_1=1$ for all three questions.
+
+\subsection{A bound for the spectral splittings}
+We next retain a second estimate from Eq.~\eqref{eq:parseval} with $\tau=\bar\rho$ on its support. Let $\lambda_k$ be the ordered eigenvalues of $G$ and $w_{ik}=|U_{ik}|^2$ for an ordered unitary eigenbasis $U$. Its row means satisfy $\sum_k w_{ik}\lambda_k=1/4$. In the canonical realization the squared column amplitudes are $4\lambda_k w_{ik}$. Consequently
+\begin{align}
+ \sum_j\beta_j^2&\le3-4\chi,\nonumber\\
+ \chi&=\sum_{i,k,l} w_{ik} w_{il}
+ \frac{(\lambda_k-\lambda_l)^2}{2(\lambda_k+\lambda_l)} .
+\end{align}
+Terms with zero denominator are zero. Indeed, the mean of the pure-state metric is $8\sum_{i,k,l} w_{ik}w_{il}\lambda_k\lambda_l/(\lambda_k+\lambda_l)=4-4\chi$ and the metric of the mean is one.
+
+Put $A_0=\tr G^2-1/4=(d^2+2m)/4$ and $B_0=\tr G^3-\tr G^2/4$. With weights $w_{ik}w_{il}$, the sums of $(\lambda_k-\lambda_l)^2$ and $(\lambda_k-\lambda_l)^2(\lambda_k+\lambda_l)$ are $2A_0$ and $2B_0$ by the row means and unit column sums. Off the uniform spectrum, $0<B_0\le A_0$ since contributing eigenvalue pairs have sum at most one. To see the constants in Cauchy--Schwarz, put $z_{ikl}=w_{ik}w_{il}(\lambda_k-\lambda_l)^2$ and $s_{kl}=\lambda_k+\lambda_l$. The two row identities give
+\begin{align*}
+ \sum z_{ikl}&=2\tr G^2-2\sum_i(1/4)^2,\\
+ \sum z_{ikl}s_{kl}&=2\tr G^3-\tfrac12\tr G^2 .
+\end{align*}
+Thus $(2A_0)^2\le (2\chi)(2B_0)$. Since $S(q)=3-2d^2$, we have $\Delta_0\ge4\chi-2d^2$. In particular $4B_0\Delta_0\ge16A_0^2-8d^2B_0$. Substituting
+\[
+ \tr G^3=(p^3+q^3+3pa^2+3qb^2)/4
+\]
+gives the following inequality.
+\begin{align}
+ (d^2+2m)\Delta_0&\ge4B_0\Delta_0
+ \ge16(A_0^2-d^2B_0/2)\nonumber\\
+ &=d^2[(5-6p)a^2+(5-6q)b^2]+4m^2 .
+ \label{eq:moment}
+\end{align}
+The smaller coefficient in brackets is $5-6p=6q-1$. At $q\ge1/5$ it is at least $1/5$, so the right side bounds $(d^2+2m)m/5$ from below. This gives $m\le5\Delta_0$. For $0<q<1/5$ the same cutoff instead gives $1-t_i\ge1-4q\ge1/5$, since the four nonnegative $t_i$ sum to $4q$. Thus $\av t_i(1-t_i)\ge q/5$ and
+\[
+ pq\Delta_0\ge(a-b)^2q/5,\qquad (a-b)^2\le5\Delta_0 .
+\]
+In this range the bracket in Eq.~\eqref{eq:moment} is bounded below by
+\[
+ -a^2+19b^2/5\ge m/2-3(a-b)^2 .
+\]
+Ten times the difference is $15(a-2b)^2+3b^2$. Substituting this lower bound into Eq.~\eqref{eq:moment} costs at most $15d^2\Delta_0$ on the right. Moving this term to the left gives
+\[
+ (16d^2+2m)\Delta_0\ge d^2m/2+4m^2 .
+\]
+The right side exceeds or equals $(16d^2+2m)m/32$ with remainder $63m^2/16$. Dividing by $16d^2+2m>0$ proves $m\le32\Delta_0$ in this last case.
+
+\subsection{Recovering the two pairs of each partition}
+For question $j$ let $i,l$ and $k,r$ be its two pairs, and set $u_j=(h_{il}^2+h_{kr}^2)/2$. The diagonal part of $\tr G^2$ is $1/4$ and its off-diagonal part is $\sum_j u_j/4$. The signed sum for question $j$ keeps the corresponding pair terms and negates the other four. Thus
+\begin{align}
+ \sum_j u_j&=d^2+2m,\nonumber\\
+ 2\tr(GD_jGD_j)&=2pq-m+u_j.
+ \label{eq:tracepairs}
+\end{align}
+The eigenvalues of the signed sandwich are $x,y,-z,-w$ with nonnegative magnitudes, allowing zeros. Trace zero gives $x+y=z+w$. Thus
+\begin{align}
+ \beta_j^2&=2\tr(GD_jGD_j)+4(xy+zw)\nonumber\\
+ &\ge2\tr(GD_jGD_j)+8\sqrt{\det G}.
+\end{align}
+Put $L_0=2pq-8\sqrt{\det G}$ and $r_j'=4pq+u_j-\beta_j^2$. Then $r_j'\le m+L_0$ and $\sum_j r_j'=2m+\Delta_0$. Subtracting the two other upper estimates gives $r_j'\ge\Delta_0-2L_0\ge-2L_0$. For $q>0$,
+\begin{align}
+ 0\le L_0
+ &=2pq\!\left[1-\sqrt{(1-a^2/p^2)(1-b^2/q^2)}\right]\nonumber\\
+ &\le2pq\max\{a^2/p^2,b^2/q^2\}\le4d\sqrt m .
+\end{align}
+The last step uses $qa/p\le d$ and $pb/q=b+db/q\le2d$. At $q=0$ one has $L_0=0$. Since $\sqrt m\le a+b\le d$, the upper estimate is at most $5d\sqrt m$ and the lower is at least $-8d\sqrt m$.
+
+Take the sign of $D_j$ positive on $i,l$. Then
+\[
+ h_{il}^2-u_j=4\tr[D_j(G^2-G/2+pqI/4)] .
+\]
+The matrix polynomial has eigenvalues $(a^2\pm da)/4$ and $(b^2\pm db)/4$. Its trace norm is $d(a+b)/2$, giving $|h_{il}^2-u_j|\le2\sqrt2 d\sqrt m$. The bound $8+2\sqrt2<11$ proves Eq.~\eqref{eq:pair}. At $m=0$ all $r_j'$ vanish, so $\Delta_0=0$. This completes Lemma~\ref{lem:gram}.
+
+\section{The cyclic binary expansion}\label{app:cyclic}
+For the cyclic coordinates of Eq.~\eqref{eq:coords}, take $J_0=\diag(1,1,-1,-1)$. The characteristic polynomial of $HJ_0$ is $z^4-cz^2-kz+a_0$, with
+\begin{align}
+ c&=2-x^2-y^2-r^2,\nonumber\\
+ k&=2(x^2+y^2-r^2)+2x(r^2-x^2+3y^2),\nonumber\\
+ a_0&=[(1-x)^2-3y^2](1+2x-3r^2).
+\end{align}
+These identities follow from $\tr[(HJ_0)^2]/2$, $\tr[(HJ_0)^3]/3$ and $\det H$, respectively. For positive definite $H$ the matrix is similar to the Hermitian sandwich with the same signs. The resulting formula extends by continuity to singular $H$ when the total positive sum is nonzero. By cyclic symmetry the three questions have the same optimum bias $\beta$. In the interior the two positive roots sum to $P_+=2\beta$, and the negative roots sum to $-P_+$. Factoring into the two like-sign pairs gives
+\begin{equation}
+ P_+^2=c+\sqrt{4a_0+k^2/P_+^2},\qquad
+ \rb=\tfrac12+P_+/4.
+\end{equation}
+Indeed, the products of the pairs have product $a_0$ and difference of magnitude $|k|/P_+$. The left side increases with $P_+^2$ and the right side is nonincreasing. This selects the correct positive root even in numerical work. At contact $P_+^2=2$. At fixed $q=\st$, substitute $r^2=(1/2-Y)^2-x^2/3$ and $y=1/2+Y$. The coefficient $c=3/2-2x^2/3-2Y^2$ has no linear term. The two factors of $a_0$ are $1/4\mp(2x+3Y)+x^2-3Y^2$, and $k=2x+4Y+O((|x|+|Y|)^2)$. Write $Z=a_0-1/16$. Then
+\[
+ \sqrt{4a_0+k^2/P_+^2}
+ =\tfrac12+4Z+(2x+4Y)^2/2+\Othree .
+\]
+Indeed $Z$ has order two and $P_+^2=2+O(|x|+|Y|)$. Collecting the terms gives
+\begin{align}
+ a_0&=1/16-7x^2/2-12xY-21Y^2/2+\Othree,\nonumber\\
+ P_+^2&=2-38x^2/3-40xY-36Y^2+\Othree.
+\end{align}
+At every nearby $q$, the point $x=Y=0$ is binary optimal, so the deficit and its first derivatives in $x,Y$ vanish there. This removes all quadratic terms involving $q-\st$. The mean-budget quadratic part is therefore
+\[
+ Q=\tfrac{\sqrt2}{16}\big(38x^2/3+40xY+36Y^2\big).
+\]
+For the separate caps Eq.~\eqref{eq:truecost} adds $\sqrt2 J^2$ to $Q$, giving $\sqrt2(18x^2+56xY+48Y^2)/16$. In units $\sqrt2/16$, a form $a x^2+b xY+c'Y^2$ has shift $b/(2a)$ and remaining coefficient $c'-b^2/(4a)$. These residual coefficients are $84/19$ and $40/9$, respectively, giving Eq.~\eqref{eq:Q}.
+
+
+
+\section{Cyclic optimization and crossing certificates}\label{app:cover}
+
+This appendix proves Proposition~\ref{prop:cycle} and describes the wider numerical calculation. A cyclic component may have arbitrary readouts. Optimizing these readouts first leaves a concave score in three affine coordinates. We use supporting planes in these coordinates before imposing the curved leakage constraint.
+
+\subsection{Reduction to two variables}
+
+In the cyclic Gram matrix use the three Fourier modes
+\begin{align}
+ B&=1+2x,\qquad V=1-x-\sqrt3 y,\nonumber\\
+ A&=3-B-V,\qquad U=\sqrt3 r .
+ \label{eq:cymodes}
+\end{align}
+Thus $A\ge V$ and $U\ge0$. In a Fourier basis the four-column matrix is the direct sum of $A,V$ and
+\[
+ \begin{pmatrix} B&U\\U&1\end{pmatrix}.
+\]
+The symbols $A,B,V$ here are mode weights. In particular $B$ is distinct from the mean bias $\B$. Denote the best component score by $\mathcal T(B,V,U)$. It is concave in these three variables. For a convex combination of Gram matrices the direct-sum construction of Sec.~\ref{sec:local} permits the binary readouts and exclusion effects to be chosen block by block. The optimum is at least the combined score. Rephasing the fourth state makes $\mathcal T$ even in $U$, so it is nonincreasing for $U\ge0$.
+
+For a component of mean cost $q\le\st$ the two smallest eigenvalues sum to $4q<0.268$. They cannot both belong to the coupled block, whose trace is at least one. Thus $V\le4q$. If any triple mode is at least $2.4$, Lemma~\ref{lem:ex} gives
+\[
+ \ell\ge(\sqrt{2.4}-\sqrt{1.2})^2/3>L_3(0).
+\]
+Replacing that component by the binary-optimal code at its cost improves the score, including under caps since $q\le e$. We can therefore restrict to $0.33\le B\le2.4$. Indeed, $B<0.33$ would imply $A>2.4$. On this rectangle $A,B>V$. The lower block eigenvalue is $h=4q-V$ because $A>0.332>4q$ and the upper block eigenvalue is at least one. Its characteristic equation gives
+\begin{equation}
+ U=\sqrt{(B-h)(1-h)},\qquad h=4q-V .
+ \label{eq:meanmap}
+\end{equation}
+For the single-tuple search at budget $e$ take $q=e$. At fixed $B,V$ increasing $h$ to $4e-V$ decreases $U$ and preserves feasibility. For mixtures we retain $q$ as a variable. A realization puts the $A$ mode and the upper block eigenvector in the qubit plane, with $V$ and the lower block eigenvector outside. The population of the omitted input outside this plane is $h(B-h)/(B+1-2h)$ by the lower block spectral projection.
+
+For separate caps, restriction to the selected triple gives $V\le3e$ since its least total leakage is its smallest eigenvalue. Put $l=3e-V$. The minimum possible link is
+\begin{equation}
+ U=\sqrt{(B-l)(1-e)}-\sqrt{le}.
+ \label{eq:capmap}
+\end{equation}
+To attain it, use orthogonal in-plane and exterior directions for the $A$ and $V$ modes, respectively. In a second orthogonal pair, also one inside and one outside, take the constant-mode column and fourth letter to be
+\[
+ (\sqrt{B-l},\sqrt l)^\top,\qquad
+ (\sqrt{1-e},-\sqrt e)^\top .
+\]
+Undoing the triple Fourier transformation gives leakage $(V+l)/3=e$ on each selected input. The link in Eq.~\eqref{eq:capmap} is positive on the stated domain.
+
+To prove minimality for $e,l>0$, weight the fourth state by $\omega=\sqrt{l(B-l)/[e(1-e)]}$ and the others by one. In the weighted block the entries are $B,\sqrt\omega U,\omega$ on the upper triangle. At Eq.~\eqref{eq:capmap} the lower eigenvalue is $l+\omega e$, since the off-diagonal terms in the weighted \emph{state} matrix cancel. Indeed $l+\omega e\le e(3+\sqrt{7.2/(1-e)})<0.388$, whereas the upper eigenvalue is at least $\max(B,\omega)$ and $A\ge0.6-3e>0.399$. To see the ordering within the block directly, $l+\omega e<B$ when $B\ge0.388$. For smaller $B$ use $\omega\le\sqrt{3B/(1-e)}$ to obtain $l+\omega e<0.28<B$. Thus the two lowest eigenvalues of the weighted Gram matrix sum to $V+l+\omega e=(3+\omega)e$. Decreasing $U$ strictly raises the smaller block eigenvalue. The larger one stays at least $B>V$, and $A>l+\omega e$, so the sum of the two smallest eigenvalues increases. This violates the weighted cap condition. When $l=0<e$, let a positive weight $\omega$ decrease to zero. The smaller block eigenvalue is $\omega(1-U^2/B)+O(\omega^2)$ and cannot exceed $\omega e$. This proves Eq.~\eqref{eq:capmap} also at this endpoint.
+
+At $e=0$ both models require $V=0$, $U^2=B$ in the retained region. Substitution gives
+\begin{align*}
+ \mathcal T&=\tfrac12+\tfrac14\sqrt{[4-(B-1)^2]/3}\\
+ &\quad-\tfrac15[1-\tfrac23\sqrt{B(3-B)}].
+\end{align*}
+Strict concavity gives a unique maximum, numerically at $B\simeq1.276156$.
+
+\subsection{Score evaluation and explicit witnesses}
+
+Set $x=(B-1)/2$, $y^2=(A-V)^2/12$, $r^2=U^2/3$ in Appendix~\ref{app:cyclic}. With its $c,k$ and $a_0=AV(B-U^2)$, write $T_+=P_+^2$. In the retained region the optimized score at $\gamma=1/5$ is
+\begin{align}
+ T_+&=c+\sqrt{4a_0+k^2/T_+},\nonumber\\
+ \mathcal T&=\tfrac12+\tfrac14\sqrt{T_+}
+  -\tfrac1{15}\big[|\sqrt A-\sqrt B|-\sqrt V\big]_+^2 .
+ \label{eq:teval}
+\end{align}
+The absolute value accounts for either ordering of $A$ and $B$. The formula follows from Lemma~\ref{lem:ex}. A positive root is guaranteed here since $V$ is strictly smaller than both other modes, whereas vanishing of all three biases would force four identical states.
+
+For the upper endpoints of Eq.~\eqref{eq:cycbounds} use the following exact terminating decimals in Eqs.~\eqref{eq:meanmap} and \eqref{eq:capmap}, respectively.
+\[
+\begin{array}{c|rrr}
+ e&B&V&T_{\rm low}\\\midrule
+ .0027490&1.216616&.00779885&1.345639297\\
+ .0027810&1.220155&.00697866&1.346018105
+\end{array}
+\]
+In both rows $T_{\rm low}>c$ and
+\[
+ T_{\rm low}[(T_{\rm low}-c)^2-4a_0]-k^2<0 ,
+\]
+so $T_+>T_{\rm low}$. Substitution in Eq.~\eqref{eq:teval} bounds the scores from below by $0.788675136$ and $0.78867518$, respectively. Both exceed $\targ<0.78867513460$. These inequalities can be checked by enclosing each square root between successive multiples of $10^{-20}$ using integer square roots, as in \texttt{witness.py}.
+
+\subsection{Certified upper bounds at the lower endpoints}
+
+The following finite calculation proves that neither cyclic family reaches $\targ$ at the corresponding smaller budget in Eq.~\eqref{eq:cycbounds}. Its target upper bound is $T_0=0.78867510<\targ$. All input decimals below are exact.
+
+For the mean rule set $e=0.0027489$ and $s=1.413396$. Bound $\mathcal T+s(e-q)$ separately on each component. Since $s>\R'(0)=2/\sqrt3$, the tangent bound $\R(q)\le\targ+2q/\sqrt3$ gives an upper bound below $0.776$ for $q\ge\st$. For $q<\st$ in the retained range $0.33\le B\le2.4$ we have $V+h=4q<0.268$. For the caps set $e=0.0027809$ and bound $\mathcal T$ directly. For either rule $B$ outside $[0.33,2.4]$ is covered by the loss estimate above. Explicitly, subtract $(\sqrt{2.4}-\sqrt{1.2})^2/15$ from $\targ+se$ in the mean case and from $\targ+2e/\sqrt3$ in the capped case. Both bounds are below $0.779$.
+
+We cover the remaining region by the following boxes.
+\begin{align*}
+ \meanv:\ & [0.33,2.4]\times[0,0.268]^2\quad(B,V,h),\\
+ \capv:\ & [0.33,2.4]\times[0,3e]\quad(B,V).
+\end{align*}
+At each box center use Eq.~\eqref{eq:meanmap} or \eqref{eq:capmap} to set the third Gram coordinate $U$. There the Gram matrix is positive definite. Differentiate $\mathcal T$ in the \emph{independent} coordinates $(B,V,U)$, before substituting the cost. With $d_+=T_+-c>0$ the root differential is
+\begin{equation}
+ \mathrm d T_+=
+ \frac{\mathrm d c+(2\mathrm d a_0+k\,\mathrm d k/T_+)/d_+}
+ {1+k^2/(2d_+ T_+^2)} .
+\end{equation}
+The loss has a continuous first derivative there, including where the positive part vanishes. Concavity bounds the score from above by its affine tangent
+\[
+ a+g_B B+g_V V+g_U U.
+\]
+The code checks $g_U<0$ on each evaluation. For the mean rule, Eq.~\eqref{eq:meanmap} is a concave geometric mean of two nonnegative affine functions. Its substitution and addition of $s[e-(V+h)/4]$ give a convex upper estimate on the box. For the caps, replace $-\sqrt{e(3e-V)}$ in Eq.~\eqref{eq:capmap} by its affine tangent at the center, a lower bound. The resulting link is concave and $g_U<0$ again gives a convex upper estimate. In both cases it suffices to evaluate the upper estimate at every vertex, since every point is a convex combination of vertices.
+
+The check in \texttt{certificate.py} starts from the full boxes above. It accepts a box if the largest outward upper endpoint over its vertices is below $T_0$. Otherwise it halves every edge and checks all children. Boxes wholly above $V+h=0.268$ may be discarded. Integer intervals have mesh $10^{-34}$. Products and reciprocals round outwards, and square roots use integer floor and ceiling. To enclose $T_+$, bisect the cleared cubic on $T_+\ge\max(c,0)$ with upper bracket 8. The root is increasing in $c,a_0,k^2$ by the unsquared equation. Thus lower and upper parameter endpoints give a valid enclosure.
+
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+ & Evaluated & Accepted & Depth & Upper bound\\\midrule
+Mean & 1265 & 1107 & 12 & 0.788675091\\
+Caps & 593 & 445 & 11 & 0.788675100
+\\ \bottomrule\end{tabular}
+\end{center}
+Depth starts at zero. The displayed bounds round up. No box was discarded, and the tree counts satisfy $N=1+2^d(N-N_{\rm acc})$ in dimension $d$. The mean inequality survives averaging because $s>0$ and $\E q\le e$. Under the caps it holds on every permitted component. Monotonicity in the allowance and the two explicit witnesses complete the proof of Proposition~\ref{prop:cycle}.
+
+\subsection{Reproduction of the wider numerical search}
+For each $e$ we scanned 93 equally spaced values of $B$ on $[0.33,2.4]$ and 65 equally spaced values of $t$ on $[0,1]$. We set $h=4et$ for the mean rule and $l=3et^2$ for caps. Projected Newton steps starting at the best grid point refined the solution. Binary success was checked independently by diagonalizing the signed sums of physical state projectors. For the selected triple we evaluated the Fourier measurement directly. Both quantities agreed with Eq.~\eqref{eq:teval} to within $10^{-13}$. Each budget was initialized separately.
+
+For positive budgets the floating-point check repeats the supporting-plane calculation with a tolerance of $10^{-8}$ above the computed score. In the mean case the price is the envelope derivative at the computed solution. We use $\R$ and its tangent at $\st$ for the tail $q\ge\st$, checking $s\ge\R'(\st)$ and $\R(\st)+s(e-\st)$ against the trial bound up to roundoff. The search uses ordinary floating-point arithmetic except in the separate endpoint checks. The scripts record the score, costs, residuals and subdivision counts for each budget.
+
+\clearpage
+\section{Guide to the formal verification}\label{app:lean}
+
+The mathematical development in Lean~4.37.0 with Mathlib covers Theorems~1--3, Lemmas~1--5, Corollary~1 and Proposition~1 under the stated hypotheses. It uses the namespace \texttt{Birrell.Decode}. The following notes connect the formulations and explain where the arguments differ. A comparison of selected statements has a narrower scope than the full development. Readers can start from \texttt{Challenge.lean} in the \comparison{} repository and compare its assumptions with Sec.~\ref{sec:model} before consulting the proofs. A machine check alone cannot decide whether the model describes a device or whether the prose and formal arguments agree.
+
+\subsection{Decoding and stability}
+
+The formal matrices often include the prior. With $A=\Psi/2$, the columns have norm $1/2$, $A^\dagger A=G$, $AA^\dagger=\bar\rho$ and $AD_jA^\dagger=M_j$. For example, the metric on a single weighted outer product $A_i A_i^\dagger$ in Appendix~\ref{app:gram} is $\LL(\rho_i)/16$. In the calculation of Eq.~\eqref{eq:subtract}, the proof needs the energy bound only for the optimal reflections. Entrywise weighted Cauchy--Schwarz gives the same estimate in the diagonal basis. For a vanishing denominator the corresponding numerator must vanish. This special case suffices without separately formalizing the general inverse-operator identity.
+
+The declaration \texttt{theorem1} gives the decoding bounds and a necessary condition for mean equality. For simultaneous attainment see \texttt{theorem1\_attained}. In the namespace \texttt{Classify}, the declarations \texttt{theorem1\_squared} and \texttt{theorem1\_mean} give both directions of the classification below $1/2$. The same signed vector must work for almost every seed. The operator proof in Sec.~\ref{sec:eq} explains how the nonzero signed responses follow without a choice of rotation axes. The zero-bias and perfect-decoding cases have separate proofs. In \texttt{theorem2} the least admissible constant covers the entire interval up to $E_0$ for the specified budget. The sharp limit of 8 uses the lower bound from the square frame as well as the upper estimate.
+
+\subsection{A compactness argument before taking mixtures}
+
+The proof of the small-penalty limit in Sec.~\ref{sec:loss} takes a limit of optimizers. The formal argument applies compactness earlier. Fix $e<\st$ and $0<r_0<L_3(e)$. For a pure tuple of actual mean cost $c$, best-plane cost $q$, binary success $p_{\rm b}$ and signed biases $v$, define
+\begin{align*}
+ H_e&=12\C(e)[\R(e)-p_{\rm b}]+8(1-2e)(c-e)\\
+    &=\norm{v-\C(e)\one}^2+\Delta+8(q-e)^2+8(1-2e)(c-q).
+\end{align*}
+Every term on the second line is nonnegative. If $H_e=0$, the exclusion loss $L$ of that tuple with three outcomes is at least $L_3(e)$. At $c=q$, compactness of four-dimensional tuples and readouts therefore bounds $H_e$ away from zero on $L\le r_0$ if this set is nonempty. Increasing $c$ can only increase $H_e$. Thus $r_0\le K H_e+L$ for some $K>0$ on every tuple. Averaging first over refinements and then over seeds gives, under either budget,
+\[
+ \min\{\gamma,1/[12K\C(e)]\}\,r_0
+ \ \le\ g_\gamma^\nu(e)\ \le\ \gamma L_3(e).
+\]
+The lower bound follows by multiplying the averaged inequality by the minimum shown. This proves strict positivity and gives the limit after division by $\gamma$ and passage to $r_0\uparrow L_3(e)$.
+
+\newpage
+\subsection{Uniformity in the penalty}
+
+Section~\ref{sec:local} constructs an analytic branch and bounds a mixed derivative. In Lean the proof of \texttt{theorem3} first obtains a constrained cyclic optimizer near contact. Varying $r$ at fixed $x,y$ leaves the loss in Eq.~\eqref{eq:f} unchanged and gives a cost derivative $-\sqrt3/4$ at contact. Along $x=0$, $y=1/2$ this produces nearby zero-loss competitors. Compactness then keeps a local optimizer close to contact uniformly in the penalty. The ratio of the radial derivatives of binary success and cost gives the supporting slope without a penalty term. The curvature and support estimates of Sec.~\ref{sec:local} yield global optimality. The formal proof of Lemma~\ref{lem:branch} separately constructs the analytic family and transfers the following estimate to it.
+
+Let $Q_\nu$ be the quadratic part of $D_\nu$ in Eq.~\eqref{eq:Q}. Since $D_\nu$ and its first derivatives in $x,Y$ vanish at $(u,0,0)$ for all nearby $u$, Taylor expansion in $x,Y$ and positive definiteness give
+\[
+ |D_\nu-Q_\nu|\le K(\delta+|x|+|Y|)Q_\nu,\qquad u=\st-\delta .
+\]
+An independent bound $g_\gamma^\nu(u)=O(\delta^2)$ follows by taking $t=27\delta$ in Eq.~\eqref{eq:tilt} for small $\delta>0$. This cancels the loss, since $\sqrt{1+t}\ge1+t/3$ and $\sqrt{2(1-u)}-1-\sqrt{2u}\le9\delta$ near contact. The fixed optimal binary readouts at $t=0$ lose only $O(t^2)$ by stationarity and bounded second derivatives of the states. Thus $Q_\nu=O(\delta^2)$ at the optimizer, so $|x|+|Y|=O(\delta)$ there.
+
+Put $\varepsilon=B_0\delta<1$ for a sufficiently large constant $B_0$. At the optimizer $D_\nu\ge(1-\varepsilon)Q_\nu$ and $f\ge 3[\kappa\delta(1-\varepsilon)+Y]$ by the preceding bounds and the quadratic error in the linearization of $f$. For an upper bound, choose $x,Y$ minimizing Eq.~\eqref{eq:qmin} at displacement $\delta(1+\varepsilon)$, and realize those coordinates at the original physical cost $u$. They too are $O(\delta)$ uniformly, so the reverse bounds with $1+\varepsilon$ hold there. The quadratic minimum is unchanged when the squared linear amplitude uses its positive part, since the minimizing amplitude is positive and the objective is convex. Scaling the nonnegative penalty term by $1\pm\varepsilon$ in the appropriate direction now gives
+\[
+ (1-\varepsilon)^3 c_\nu(\gamma)\delta^2
+ \le g_\gamma^\nu(u)\le
+ (1+\varepsilon)^3 c_\nu(\gamma)\delta^2 .
+\]
+Since $c_\nu(\gamma)\le4\gamma/(1+\gamma)$, this yields the uniform cubic error. The interval of cyclic optimality has no certified numerical width.
+
+\subsection{A second rational calculation for Proposition~\ref{prop:cycle}}
+
+The Lean certificate uses different supporting planes from the subdivision in Appendix~\ref{app:cover}. In the Fourier basis write $H_F$ for $H$ and $J_F$ for the transformed sign matrix of one question. Each box carries rational data defining $Q\ge0$ and $\eta>0$ with $Q-\eta J_F\ge0$. For the optimum binary success $\rb$ on this cyclic tuple,
+\[
+ 4\eta(\rb-1/2)\le\tr(QH_F).
+\]
+Indeed, the three optimal absolute biases coincide. The positive spectral sum of $\sqrt{H_F}J_F\sqrt{H_F}$ is half its trace norm by tracelessness. Apply congruence by $\sqrt{H_F}$ to $Q\ge\eta J_F$ and compress to that positive spectral space. Taking traces gives the bound, with the factor four from $H=4G$. In the notation of Eq.~\eqref{eq:cymodes}, weighted Cauchy--Schwarz applied to $\sqrt A\le\sqrt{3\ell}+\sqrt B+\sqrt V$ gives a linear lower bound on $\ell$. The combined upper estimate has negative coefficient of $U$. Substitution of the cost bounds and vertex comparisons then certify the boxes.
+
+The mean calculation splits $B,h$ while spanning the entire retained range of $V$. It has 232 terminal boxes. The cap calculation splits $B,V$ and has 180. Both give the common ceiling $0.78867508$ at the respective lower endpoints. The separate feasible upper endpoints also apply to unrestricted strategies. The lower endpoints concern only cyclic strategies. Neither this proof nor the interval calculation certifies the wider floating-point search or establishes global optimality of cyclic strategies away from contact.
+
+\clearpage
+\begingroup
+\small\raggedright
+\def\BibitemShut#1{\unskip\csname bibitem#1\endcsname}
+\input{bibliography}
+\endgroup
+\end{document}

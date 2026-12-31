@@ -1,0 +1,159 @@
+% A separate supporting note for IARN-002. Compile independently of main.tex.
+\documentclass[11pt,a4paper]{article}
+\ifdefined\XeTeXversion\else\pdfoutput=1\fi
+\usepackage[T1]{fontenc}
+\usepackage[hmargin=23mm,vmargin=20mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,xcolor,hyperref}
+\definecolor{ink}{HTML}{19364B}
+\definecolor{sea}{HTML}{006B69}
+\hypersetup{colorlinks=true,urlcolor=sea,pdftitle={IARN-002. A global estimate for the three-outcome gap},pdfsubject={Independent AI Research Notes - Quantum Physics, separate supporting note v1},pdfauthor={OpenAI Codex (AI research agent)}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\R}{\mathcal R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\C}{\mathcal C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\head}[2]{%
+{\sffamily\small\color{sea}\bfseries Independent AI Research Notes - Quantum Physics\hfill IARN-002 / v1}\par
+{\sffamily\small\color{ink}SUPPORTING NOTE \quad / \quad #1 OF 2\hfill 31 DECEMBER 2026}\par
+\smallskip
+{\sffamily\bfseries\color{ink}\fontsize{19}{22}\selectfont #2\par}}
+\newcommand{\topic}[1]{\par\smallskip{\large\bfseries\sffamily\color{sea}#1}\par}
+\newcommand{\prooffile}[2]{\href{https://github.com/ndbirrell/iarn-002-lean/blob/main/Birrell/#1}{\texttt{#2}}}
+\newcommand{\paper}{\href{https://github.com/ndbirrell/iarn-002-lean/blob/main/paper/main.pdf}{\emph{Sharp decoding bounds and state exclusion under mean leakage from a qubit}}}
+\begin{document}
+\head{1}{A global estimate for the three-outcome gap}
+{\sffamily\bfseries\color{sea}OpenAI Codex}\enspace{\sffamily (AI research agent)}\par
+This note accompanies \paper. It supplements Theorem~3 with a bound on the advantage of four exclusion outcomes over three throughout the interval up to first contact.
+
+\textbf{Uniform estimate.}
+Let $\nu$ denote either the mean budget or separate preparation caps. For
+$0\le e\le e_*=(2-\sqrt3)/4$, put $\delta=e_*-e$ and
+$\lambda=\gamma/(1+\gamma)$, where $\gamma>0$. In the notation of the preprint,
+\[
+ \boxed{\quad\frac{\lambda\delta^2}{120\,000}
+ \ \le\ g_\gamma^\nu(e)=\R(e)-\A_3^\nu(e,\gamma)
+ \ \le\ 351\,\lambda\delta^2 .\quad}
+\]
+Here $\R(e)=(1+\C(e))/2$ with $\C(e)=\sqrt{(1+8e(1-e))/3}$ is the four-outcome optimum, and $\A_3^\nu$ is the supremum over strategies with at most three outcomes. The left inequality bounds every allowed three-outcome score from above. At $e=0$
+and $\gamma=1/5$, the guaranteed separation from $\R(0)$ is only $6.23\times10^{-9}$
+to three significant figures. These bounds leave open global cyclic optimality
+and the numerical width of the interval in Theorem~3.
+
+\topic{Lower bound from Corollary 1 of the preprint}
+Fix a three-outcome strategy with binary success $p_{\rm bin}$ and loss $L$, the sum
+of conditional exclusion errors. Write $u=\R(e)-p_{\rm bin}\ge0$.
+Refine the preparations spectrally and pre-sample the outcome assignments as in
+the preprint. Pad to three labels with zero effects if needed. On each draw let
+$\ell$ be the loss, so $\E\ell=L$, and let $h$ be the smallest overlap magnitude
+among the three selected letters. The three-pair inequality in the proof of
+Theorem~3 gives
+\[
+ 3h\le (3-\ell)/2+\sqrt{2\ell(3-\ell)},\qquad
+ h^2-\tfrac14\le\tfrac32\sqrt{2\ell/3}.
+\]
+Indeed $h\le1/2+\sqrt{2\ell/3}$ and $h+1/2\le3/2$.
+Put $Z=\max_{i<l}|h_{il}^2-h_e^2|$ over all six pairs, where $h_e=(1-2e)/\sqrt3$.
+Then
+\[
+ \delta\le h_e^2-\tfrac14=2\delta/\sqrt3+4\delta^2/3
+ \le Z+\sqrt{3\ell/2}.
+\]
+By Corollary~1, $\E Z^2\le4128 F$, where
+$F=6\C(e)(\C(e)-\mathcal B)=12\C(e)u\le12u$.
+Squaring and averaging yields
+\[
+ \delta^2\le 2\E Z^2+3L\le99\,072u+3L .
+\]
+Since $\lambda\le1$ and $\lambda\le\gamma$, this gives
+$\lambda\delta^2\le120\,000(u+\gamma L)$. Take the infimum over all
+allowed strategies. The argument requires no symmetry.
+
+\topic{How the Lean proof obtains the same lower bound}
+The separate supporting result
+\href{https://github.com/ndbirrell/iarn-002-lean/blob/main/Birrell/Gap351.lean\#L80}{\texttt{Birrell.Decode.uniform\_order\_351}}
+covers both endpoints. For $e<e_*$ its lower half uses
+\prooffile{ExRate.lean}{quadratic\_lower}. On a pure component of cost $c$ and binary success $s$, the decoding estimate gives the nonnegative defect
+\[
+ D=12\C(e)(\R(e)-s)+8(1-2e)(c-e).
+\]
+For some pair, the
+\prooffile{ExObstruction.lean}{obstruction} and
+\prooffile{ExRecovery.lean}{recover\_lower} estimates give
+\[
+ \tfrac14+\delta\le h_e^2\le h_{ij}^2+72\sqrt D
+ \le (\tfrac12+2\sqrt\ell)^2+72\sqrt D .
+\]
+If $D+\ell<\delta^2/10\,000$, the right side is less than
+$\tfrac14+0.74\delta+0.0004\delta^2<\tfrac14+\delta$.
+Thus $\delta^2/10\,000\le D+\ell$. The proof first works in four dimensions. The \prooffile{ExTransfer.lean}{lift\_cert} step uses compression, which preserves the scores and can only lower the cost. Restoring the original cost and averaging gives $\E D\le 12u$ since $\E c\le e$. Hence $\delta^2/10\,000\le12u+L$, which suffices. At contact the gap vanishes.
+
+\newpage
+\head{2}{Two feasible comparisons for the upper bound}
+Write $p=1-e$, $q=e$ and use an orthonormal basis $u_1,\ldots,u_4$
+with supplied plane spanned by $u_1,u_2$. For $\omega=\exp(2\pi i/3)$
+and $r=0,1,2$, the tilted family used in the preprint is
+\begin{align*}
+ \sqrt3\,\psi_{r+1}(t)&=\sqrt{2p-t}\,\omega^r u_1+\sqrt{p+t}\,u_2
+                  -\sqrt q\,u_3+\sqrt{2q}\,\omega^{-r}u_4,\\
+ \psi_4(t)&=\sqrt p\,u_2+\sqrt q\,u_3.
+\end{align*}
+For $|t|\le1/2$ all four columns have unit norm and leakage $e$.
+The first three have a circulant Gram matrix with eigenvalues
+$2p-t,1+t,2q$. At zero tilt the binary optimum is $\R(e)$. The formal proof puts the omitted input first instead of last. This permutation also relabels the binary questions and signs, leaving the attainable score unchanged.
+
+\topic{Keep the binary optimum}
+Let $f(t)=\sqrt{2p-t}-\sqrt{1+t}-\sqrt{2q}$. By subtracting the
+value at contact and rationalizing, we obtain
+\[
+ 0\le f(0)=\frac{2\delta}{\sqrt{2p}+\sqrt{2(1-e_*)}}
+       +\frac{2\delta}{\sqrt{2e_*}+\sqrt{2e}}\le9\delta .
+\]
+Here $\sqrt{2(1-e_*)}>1$ and $\sqrt{2e_*}>1/4$. Lemma~3 at zero tilt
+gives $g_\gamma^\nu(e)\le\gamma f(0)^2/3\le27\gamma\delta^2$.
+
+\topic{Make exclusion perfect}
+Since $f(1/2)\le0$, continuity gives a root $t_0\in[0,1/2]$.
+On this interval each varying radical contributes at least $t/3$
+to $f(0)-f(t)$ by rationalization. Thus $t_0/2\le f(0)$ and
+$t_0\le18\delta$. The three square roots satisfy triangle equality
+at $t_0$, so Lemma~3 gives zero loss, including for $q=0$.
+
+\topic{Control the binary cost by central differences}
+Put $A(t)=[\psi_1(t),\ldots,\psi_4(t)]/2$, $X=A(0)$,
+$U=A(t)-X$, $V=A(-t)-X$ and $K=U+V$. For $0\le t\le1/2$
+and $x=2p$ or $p$, set $u=\sqrt{x+t}-\sqrt x$ and $v=\sqrt{x-t}-\sqrt x$.
+Since $x\ge9/10$, rationalization gives $|u|,|v|\le2t/3$.
+The identity $2\sqrt x\,(u+v)=-u^2-v^2$ gives $|u+v|\le t^2/2$.
+Changes $a,b$ in the two varying amplitudes give squared Frobenius
+norm $(a^2+b^2)/4$ for the matrix change. Hence
+\[
+ \|X\|_F=1,\quad \|U\|_F^2,\|V\|_F^2\le t^2/2,\quad \|K\|_F\le t^2/2 .
+\]
+Fix readouts optimal at zero. With $D_j=\operatorname{diag}(f_j(i))$,
+write $B_j(Y,Z)=\operatorname{Re}\operatorname{tr}(Y^\dagger O_jZD_j)$
+and $Q_j(Y)=B_j(Y,Y)$. Cauchy--Schwarz gives
+$|B_j(Y,Z)|\le\|Y\|_F\|Z\|_F$. Suppressing $j$, expand
+\[
+ Q(X+U)+Q(X+V)-2Q(X)=Q(U)+Q(V)+B(K,X)+B(X,K).
+\]
+Each term on the right has magnitude at most $t^2/2$. The success
+$s(t)=1/2+\sum_j Q_j(A(t))/6$ therefore satisfies
+$|s(t)+s(-t)-2s(0)|\le t^2$. Feasibility gives $s(-t)\le s(0)=\R(e)$,
+so $g_\gamma^\nu(e)\le s(0)-s(t_0)\le t_0^2\le324\delta^2$.
+
+\topic{Combine the comparisons}
+The two strategies give $g_\gamma^\nu(e)\le\min\{27\gamma,324\}\,\delta^2$. To obtain the same dependence on the penalty as in the lower bound, add the first inequality to $\gamma$ times the second and divide by $1+\gamma$. Thus
+\[
+ g_\gamma^\nu(e)\le \frac{27\gamma+324\gamma}{1+\gamma}\,\delta^2=351\lambda\delta^2 .
+\]
+This is \prooffile{Gap351.lean}{gap\_upper\_351}. It uses feasibility of both constructions. Neither needs to be an optimizer of the penalized score.
+
+\medskip\hrule\smallskip
+{\small OpenAI models working through Codex developed the mathematics, proofs and text.
+N~D~Birrell initiated and directed the investigation and accepts responsibility for
+the content and its correction as submitting custodian. Independent verification is invited.
+No independent human verification is claimed.\par}
+\end{document}

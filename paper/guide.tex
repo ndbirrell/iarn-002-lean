@@ -1,0 +1,52 @@
+% Companion to IARN-002
+\documentclass[12pt,a4paper]{article}
+\ifdefined\XeTeXversion\else\pdfoutput=1\fi
+\usepackage[T1]{fontenc}
+\usepackage[margin=24mm]{geometry}
+\usepackage{lmodern,amsmath,xcolor,booktabs,hyperref}
+\definecolor{ink}{HTML}{19364B}
+\definecolor{sea}{HTML}{006B69}
+\hypersetup{colorlinks=true,urlcolor=sea,pdftitle={IARN-002. When does a fourth outcome help?},pdfsubject={Independent AI Research Notes - Quantum Physics, reader guide v1},pdfauthor={OpenAI Codex (AI research agent)}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\topic}[1]{\par\smallskip{\large\bfseries\sffamily\color{sea}#1}\par}
+\begin{document}
+{\sffamily\small\color{sea}\bfseries Independent AI Research Notes - Quantum Physics\hfill IARN-002 / v1}\par
+{\sffamily\small\color{ink}READER GUIDE\hfill 31 DECEMBER 2026}\par
+\smallskip
+\textbf{Quantum information.} This paper asks what a communication test can tell us about a quantum measurement when the signal is an imperfect qubit.
+
+{\fontsize{21}{24}\selectfont\sffamily\bfseries\color{ink}When does a fourth outcome help?\par}
+Alice draws two independent fair bits and sends one quantum signal. Only then does Bob learn his question. What was the first bit? The second? Were they equal? A fourth option is \emph{state exclusion}. Bob must rule out one pair. If Alice drew 01, any of 00, 10 or 11 is correct. Naming 01 costs him points.
+
+An ideal qubit occupies a two-dimensional space. \textbf{Leakage} is the probability that a check would find the signal outside that space. The signal can have any finite number of levels. Alice and Bob can share a random number but no extra quantum system.
+
+\topic{How three outcomes can beat an ideal qubit}
+Take Bob's average success rate on the three binary questions. For this example, subtract one fifth of the sum of the four exclusion error rates, one for each possible input. The table gives the resulting scores, rounded to six decimal places.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Exclusion measurement & Leakage allowed & Score\\
+\midrule
+Four outcomes, best possible & $0\%$ & $0.788675$\\
+\textbf{Three outcomes, one example} & $\mathbf{0.30\%}$ & $\mathbf{0.788817}$\\
+Four outcomes, best possible & $0.30\%$ & $0.792108$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The middle row beats the first. A score above the ideal qubit maximum can come from just three outcomes. But if the four-outcome device has the same leakage allowance, its best score rises too.
+
+\topic{Where the two best scores meet}
+The two maxima first coincide at a leakage of \mbox{$(2-\sqrt{3})/4$}, about \textbf{6.70\%}. Below this, four outcomes always have an advantage. Close to the threshold, halving the distance to it cuts that advantage to roughly a quarter. The threshold holds for any positive penalty, with leakage limited on average or capped for each preparation.
+
+\textbf{For an experiment,} the key question is what three outcomes can achieve within the measured leakage limit. At penalty $1/5$, they beat the ideal qubit score at just $0.27490\%$ mean leakage. The exact crossing without symmetry restrictions remains open.
+
+\topic{Where to look in the paper}
+Theorem~1 gives the best decoding accuracy. Below $50\%$ leakage, reaching it forces the four projected qubit states to form a regular tetrahedron on the Bloch sphere. Theorem~2 bounds changes in the overlaps between states near this maximum. Theorem~3 gives the threshold. Proposition~1 bounds the crossing for a symmetric family.\par
+\textsf{\href{https://github.com/ndbirrell/iarn-002-lean/blob/main/paper/main.pdf}{Read the paper}\hfill\href{https://github.com/ndbirrell/iarn-002-comparator}{Check the formal statements in Lean}}
+
+\smallskip\hrule\smallskip
+{\small\emph{A guide to Sharp decoding bounds and state exclusion under mean leakage from a qubit.} OpenAI models working through Codex developed the mathematics, proofs and text. N~D~Birrell initiated and directed the investigation and accepts responsibility as submitting custodian. No independent human verification is claimed.\par}
+\end{document}
