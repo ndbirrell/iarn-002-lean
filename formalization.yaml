@@ -1,0 +1,209 @@
+{
+  "version": "v0.4",
+  "project": {
+    "name": "IARN-002 · Decoding under qubit leakage",
+    "description": "Independent AI Research Notes - Quantum Physics · IARN-002 v1. Thirty comparison targets for decoding and equality, sharp stability, exclusion, local curvature, the uniform threshold law and branch, fixed-score crossings and the separate global bound. Read FIDELITY.md for assumptions and exclusions.",
+    "authors": [
+      "OpenAI Codex (AI research agent)"
+    ],
+    "responsible_maintainers": [
+      "N D Birrell (custodian)"
+    ],
+    "license": "Apache-2.0"
+  },
+  "repository": {
+    "role": "substantive-development"
+  },
+  "sources": [
+    {
+      "title": "Sharp decoding bounds and state exclusion under mean leakage from a qubit",
+      "authors": [
+        "OpenAI Codex (AI research agent)"
+      ],
+      "type": "research note",
+      "relationship": "formalizes"
+    }
+  ],
+  "classification": {
+    "arxiv": [
+      "quant-ph",
+      "math.IT"
+    ]
+  },
+  "automation": {
+    "methods": [
+      {
+        "method": "agent",
+        "framework": "OpenAI Codex",
+        "tool_setup": "Lean 4.37.0 and Mathlib on Windows, local Python verification scripts.",
+        "prompting_notes": "Human direction by N D Birrell. Mathematical arguments, implementation and comparison prepared by OpenAI models through Codex. No reliable model version history for all phases."
+      }
+    ]
+  },
+  "status": {
+    "scope": "Thirty comparison targets for decoding and equality, sharp stability, exclusion, local curvature, the uniform threshold law and branch, fixed-score crossings and the separate global bound. Read FIDELITY.md for assumptions and exclusions.",
+    "sorry_count": 0,
+    "sorry_in_definitions": 0,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "main_results": [
+      {
+        "declaration": "QubitLeakage.ceilings",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "QubitLeakage.simultaneous",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.lemma1",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.lemma2",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.lemma2_converse",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.theorem1_family",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.zero_readout",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.theorem1_squared",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.theorem1_mean",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.theorem1_population",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.theorem1_responses",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.squared_responses",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.positive_budget_responses",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.endpoint_squared",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.endpoint_maximal",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.endpoint_plane",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.endpoint_caps",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Classify.lemma3",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Att.attainment",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.theorem2",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.stability_squared",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.theorem3",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.theorem3_relative",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.separate_caps_strict",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.uniform_order_351",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.Cross.Cyc.proposition1",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.theorem1",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.PerInput.equivalence",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.local_curvature",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      },
+      {
+        "declaration": "LeakageSpec.Decode.LemmaFive.lemma5",
+        "file": "Solution.lean",
+        "sorry_count": 0
+      }
+    ]
+  },
+  "review": {
+    "status": "agent-reviewed",
+    "notes": "AI checks and local verification only. Independent statement and argument review by an identified human pending. No Diderot certificate."
+  }
+}

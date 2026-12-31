@@ -1,0 +1,52 @@
+Scope	Original declaration
+Theorem 1 and Lemmas 1 and 2	Birrell.Decode.lemma1
+Theorem 1 and Lemmas 1 and 2	Birrell.Decode.theorem1
+Theorem 1 and Lemmas 1 and 2	Birrell.Decode.lemma2
+Theorem 1 and Lemmas 1 and 2	Birrell.Decode.lemma2_converse
+Theorem 1 and Lemmas 1 and 2	Birrell.Decode.Classify.theorem1_squared
+Theorem 1 and Lemmas 1 and 2	Birrell.Decode.Classify.theorem1_mean
+Signed responses at squared equality	Birrell.Decode.Classify.squared_responses
+Signed responses at squared equality	Birrell.Decode.Classify.positive_budget_responses
+Signed responses at squared equality	Birrell.Decode.Classify.theorem1_responses
+Signed responses at squared equality	Birrell.Decode.Classify.zero_readout
+Attainment and mean-budget interpretation	Birrell.Decode.Att.attainment
+Attainment and mean-budget interpretation	Birrell.Decode.PerInput.equivalence
+Theorem 2 and Corollary 1	Birrell.Decode.theorem2
+Theorem 2 and Corollary 1	Birrell.Decode.stability_squared_pair
+Theorem 2 and Corollary 1	Birrell.Decode.scaled_stabK_limit
+Theorem 3 and Lemma 3	Birrell.Decode.Classify.lemma3
+Theorem 3 and Lemma 3	Birrell.Decode.theorem3_four
+Theorem 3 and Lemma 3	Birrell.Decode.theorem3_loss
+Theorem 3 and Lemma 3	Birrell.Decode.theorem3_below
+Theorem 3 and Lemma 3	Birrell.Decode.theorem3_limit
+Theorem 3 and Lemma 3	Birrell.Decode.theorem3
+Theorem 3 and Lemma 3	Birrell.Decode.theorem3_cyclic
+Lemma 4 and Lemma 5	Birrell.Decode.local_curvature
+Lemma 4 and Lemma 5	Birrell.Decode.LemmaFive.lemma5
+Uniform relative error and fixed-penalty comparison	Birrell.Decode.coefficient_scale_lower
+Uniform relative error and fixed-penalty comparison	Birrell.Decode.theorem3_relative
+Uniform relative error and fixed-penalty comparison	Birrell.Decode.separate_caps_strict
+Omitted-state leakage on the mean branch	Birrell.Decode.LemmaFive.Branch.excess_estimate
+Omitted-state leakage on the mean branch	Birrell.Decode.LemmaFive.Branch.allocation
+Historical global bound (superseded)	Birrell.Decode.uniform_order_all
+Supporting note on the global estimate with constant 351	Birrell.Decode.quadratic_lower
+Supporting note on the global estimate with constant 351	Birrell.Decode.quadratic_upper
+Supporting note on the global estimate with constant 351	Birrell.Decode.tilt_root
+Supporting note on the global estimate with constant 351	Birrell.Decode.zero_loss_parameter
+Supporting note on the global estimate with constant 351	Birrell.Decode.Tilt.family_motion
+Supporting note on the global estimate with constant 351	Birrell.Decode.Tilt.score_diff
+Supporting note on the global estimate with constant 351	Birrell.Decode.tilt_flat_global
+Supporting note on the global estimate with constant 351	Birrell.Decode.zero_loss_324
+Supporting note on the global estimate with constant 351	Birrell.Decode.gap_comparisons
+Supporting note on the global estimate with constant 351	Birrell.Decode.gap_upper_351
+Supporting note on the global estimate with constant 351	Birrell.Decode.uniform_order_351
+Proposition 1 and Appendix C	Birrell.Decode.Cross.proposition1
+Proposition 1 and Appendix C	Birrell.Decode.Cross.zero_optimum
+Proposition 1 and Appendix C	Birrell.Decode.Cross.Cyc.crossing_eq
+Proposition 1 and Appendix C	Birrell.Decode.Cross.Cyc.unrestricted_eq
+Proposition 1 and Appendix C	Birrell.Decode.Cross.Cyc.proposition1
+Selected intermediate checks in Appendices A and B	Birrell.Decode.Review.determinant_max
+Selected intermediate checks in Appendices A and B	Birrell.Decode.Review.signed_charpoly
+Selected intermediate checks in Appendices A and B	Birrell.Decode.Review.positive_root_unique
+Selected intermediate checks in Appendices A and B	Birrell.Decode.Review.root_remainder
+Selected intermediate checks in Appendices A and B	Birrell.Decode.Review.cap_increment
